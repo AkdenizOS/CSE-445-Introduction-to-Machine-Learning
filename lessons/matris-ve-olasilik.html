@@ -1,0 +1,194 @@
+<style>
+.ml-svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 10px auto; background: var(--paper); border: 1px solid var(--stone-200); border-radius: var(--radius-md); }
+.ml-stat { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 4px; font-size: .92rem; }
+.ml-stat span { padding: 4px 10px; border-radius: var(--radius-md); background: var(--stone-050); border: 1px solid var(--stone-200); color: var(--ink-800); }
+</style>
+
+<header class="lesson-head">
+  <div class="lesson-head__meta">
+    <span class="chip chip--vize">Temel · HW0</span>
+    <span class="src">Kaynak kod: <a href="https://github.com/AkdenizOS/CSE-445-Introduction-to-Machine-Learning/blob/main/assignments/hw0/q9.py" target="_blank" rel="noopener noreferrer">q9.py ↗</a> · <a href="https://github.com/AkdenizOS/CSE-445-Introduction-to-Machine-Learning/blob/main/assignments/hw0/q10b.py" target="_blank" rel="noopener noreferrer">q10b.py ↗</a> · <a href="https://github.com/AkdenizOS/CSE-445-Introduction-to-Machine-Learning/blob/main/assignments/hw0/othere/q10b.py" target="_blank" rel="noopener noreferrer">CLT simülasyonu ↗</a></span>
+  </div>
+  <h1>Lineer cebir, ampirik CDF ve Merkezî Limit Teoremi</h1>
+  <p class="lead">Makine öğrenmesinin iki ana dili olan matris cebiri ve olasılık dağılımlarını HW0 Python ödevindeki gerçek örnekler üzerinden izle.</p>
+</header>
+
+<article class="lesson">
+
+<section class="lsec" id="matris-sistem" data-min="5">
+<h2>Matris tersi ve lineer sistem çözümü (HW0 · Q9)</h2>
+<p>Lineer regresyonda normal denklemleri çözerken karşımıza sürekli $Ax = b$ biçiminde lineer sistemler çıkar. $A$ kare ve tersinir ($\det(A) \ne 0$) ise çözüm tekildir: $x = A^{-1}b$.</p>
+
+<div class="box box--example">
+  <span class="box__label">Örnek · assignments/hw0/q9.py</span>
+  <p>HW0'daki matris ve vektörler:</p>
+  <p>$$A = \begin{pmatrix}0 &amp; 2 &amp; 4\\ 2 &amp; 4 &amp; 2\\ 3 &amp; 3 &amp; 1\end{pmatrix}, \quad b = \begin{pmatrix}-2\\ -2\\ -4\end{pmatrix}, \quad c = \begin{pmatrix}1\\ 1\\ 1\end{pmatrix}$$</p>
+  <p>Determinant $\det(A) = -16 \ne 0$ olduğundan $A$ tersinirdir. <code>np.linalg.inv(A)</code> ile tersi alınır:</p>
+  <p>$$A^{-1} = \begin{pmatrix}0.125 &amp; -0.625 &amp; 0.75\\ -0.25 &amp; 0.75 &amp; -0.5\\ 0.375 &amp; -0.375 &amp; 0.25\end{pmatrix}, \qquad A^{-1}b = \begin{pmatrix}-2\\ 1\\ -1\end{pmatrix}, \qquad Ac = \begin{pmatrix}6\\ 8\\ 7\end{pmatrix}.$$</p>
+</div>
+
+<div class="box box--trap">
+  <span class="box__label">Tuzak · $A^{-1}b$ yerine sayısal kararlılık</span>
+  <p>Küçük $3\times 3$ matrislerde <code>np.linalg.inv(A) @ b</code> çalışır; ancak büyük özellik matrislerinde açıkça ters matris almak hem yavaştır hem yuvarlama hatasını büyütür. Pratikte <code>np.linalg.solve(A, b)</code> tercih edilir ve $A$'nın sütunları lineer bağımlıysa ($X^T X$ tekilse) Ridge ($+\lambda I$) ile tersinir hale getirilir.</p>
+</div>
+
+<div class="quiz" id="m-q1">
+  <p class="quiz__q">HW0'daki $A$ ve $b$ için $A x = b$ denklemini sağlayan $x = (-2, 1, -1)^T$ sonucunu ters matris hesaplamadan nasıl doğrulayabilirsin?</p>
+  <button class="quiz__opt" data-correct>$Ax$ çarpımını hesaplayıp $b = (-2, -2, -4)^T$ çıktığını kontrol ederek<span class="why">Doğru! İlk satır: $0(-2)+2(1)+4(-1) = -2$, ikinci satır: $2(-2)+4(1)+2(-1) = -2$, üçüncü satır: $3(-2)+3(1)+1(-1) = -4$.</span></button>
+  <button class="quiz__opt">$A$'nın köşegen elemanlarını toplayarak<span class="why">Matrisin izi (trace) yalnızca özdeğer toplamını verir, $Ax=b$ çözümünü doğrulamaz.</span></button>
+  <button class="quiz__opt">$x$'in $L_2$ normunu hesaplayarak<span class="why">Vektörün uzunluğu denklemin sağlanıp sağlanmadığını göstermez.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="ampirik-cdf" data-min="5">
+<h2>Ampirik CDF ($F_n(x)$) nedir? (HW0 · Q10a–b)</h2>
+<p>Gerçek olasılık dağılımının kümülatif dağılım fonksiyonu (<strong>CDF</strong> — cumulative distribution function) $F(x) = P(Z \le x)$ bilinmediğinde, elimizdeki $n$ gözlemden ($Z_1, \dots, Z_n$) onu tahmin ederiz. <strong>Ampirik CDF</strong> (empirical CDF), belirli bir $x$ eşiğinin altında veya üstünde kalan örnek oranını sayan basamak fonksiyonudur:</p>
+
+<div class="box box--rule">
+  <span class="box__label">Kural · Ampirik CDF formülü</span>
+  <p>$$F_n(x) = \frac{1}{n} \sum_{i=1}^{n} \mathbf{1}\{Z_i \le x\}$$</p>
+  <p>HW0'daki <code>q10b.py</code> dosyasında bu tanım tek satırda <code>np.mean(Z &lt;= xi)</code> olarak kodlanmıştır. Örneklem sayısı $n$ büyüdükçe (Glivenko–Cantelli teoremi gereği) $F_n(x)$ tüm $x$ değerlerinde düzgün biçimde gerçek $F(x)$ eğrisine yaklaşır.</p>
+</div>
+
+<div class="box box--intuition">
+  <span class="box__label">Sezgi · Sıralı dizi ve basamak</span>
+  <p><code>q10a.py</code> dosyasında $n = 10\,000$ standart normal örnek sıralanır ve her gözlemde $1/n$ kadar yukarı zıplayan bir merdiven (<code>plt.step</code>) çizilir. $n$ küçükken merdiven kabadır; $n = 10^5$ olduğunda <code>scipy.stats.norm.cdf(x)</code> ile çizilen pürüzsüz $\Phi(x)$ eğrisinden gözle ayırt edilemez.</p>
+</div>
+
+<div class="quiz" id="m-q2">
+  <p class="quiz__q">Elimizde $Z = [-1.2, 0.3, 0.8, 2.1]$ olmak üzere $n = 4$ örnek var. $F_4(0.5)$ değeri kaçtır?</p>
+  <button class="quiz__opt">0.25<span class="why">0.5'ten küçük veya eşit iki örnek vardır ($-1.2$ ve $0.3$), bir değil.</span></button>
+  <button class="quiz__opt" data-correct>0.50<span class="why">Doğru! $\mathbf{1}\{-1.2 \le 0.5\} + \mathbf{1}\{0.3 \le 0.5\} = 2$, dolayısıyla $F_4(0.5) = 2/4 = 0.50$.</span></button>
+  <button class="quiz__opt">0.75<span class="why">0.8 değeri 0.5'ten büyüktür, sayıma dahil edilmez.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="clt-simulasyon" data-min="8">
+<h2>Merkezî Limit Teoremi: Rademacher toplamları (HW0 · CLT)</h2>
+<p><code>assignments/hw0/othere/q10b.py</code> dosyası, ayrık ve iki değerli bir dağılımın toplamlarının bile standart normal dağılıma nasıl dönüştüğünü gösterir. Her $B_{ij}$ birbirinden bağımsız ve eşit olasılıkla $\{-1, +1\}$ değerini alsın (Rademacher değişkeni). O zaman $\mathbb{E}[B_{ij}] = 0$ ve $\operatorname{Var}(B_{ij}) = 1$ olur.</p>
+<p>Şimdi $k$ adet bağımsız değişkenin ölçeklenmiş toplamını tanımlayalım:</p>
+<p>$$Y^{(k)} = \frac{1}{\sqrt{k}} \sum_{j=1}^{k} B_{ij}$$</p>
+<p>Toplamın varyansı $\operatorname{Var}\!\left(\sum_{j=1}^k B_{ij}\right) = k$ olduğundan $\sqrt{k}$'ya bölmek varyansı tam $1$'de sabit tutar: $\mathbb{E}[Y^{(k)}] = 0$, $\operatorname{Var}(Y^{(k)}) = 1$. <strong>Merkezî Limit Teoremi (Central Limit Theorem, CLT)</strong> gereği $k \to \infty$ iken $Y^{(k)} \xrightarrow{d} \mathcal{N}(0, 1)$ olur.</p>
+<p>Aşağıdaki etkileşimli araç, HW0'daki $k \in \{1, 8, 64, 512\}$ deneyini tarayıcıda gerçek rastgele örneklerle çalıştırır. Adım adım ilerleyip basamakların $\Phi(x)$ eğrisine nasıl yapıştığını izle:</p>
+
+<div id="clt-lab"></div>
+
+<div class="box box--trap">
+  <span class="box__label">Tuzak · $\frac{1}{k}$ ile $\frac{1}{\sqrt{k}}$ farkı</span>
+  <p>Toplamı $k$'ya bölersen (örneklem ortalaması $\bar{B}_k$) varyans $1/k \to 0$ olur ve dağılım $0$ noktasında daralarak <strong>Büyük Sayılar Yasası</strong>'nı gösterir. Normal dağılıma ($\mathcal{N}(0,1)$) yakınsamak için ölçekleme faktörü mutlaka $\frac{1}{\sqrt{k}}$ olmalıdır.</p>
+</div>
+
+<div class="quiz" id="m-q3">
+  <p class="quiz__q">$B_1, \dots, B_k \in \{-1, +1\}$ bağımsız Rademacher değişkenleri için $k = 64$ iken $S_{64} = \sum_{j=1}^{64} B_j$ toplamının standart sapması kaçtır?</p>
+  <button class="quiz__opt">1<span class="why">1 olan $Y^{(64)} = S_{64}/\sqrt{64}$'ün standart sapmasıdır, $S_{64}$'ün kendisi değil.</span></button>
+  <button class="quiz__opt" data-correct>8<span class="why">Doğru! $\operatorname{Var}(S_{64}) = 64 \cdot 1 = 64$, standart sapma $\sqrt{64} = 8$.</span></button>
+  <button class="quiz__opt">64<span class="why">64 standart sapma değil, varyanstır.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="ozet-baglanti" data-min="4">
+<h2>Bu temeller makine öğrenmesinde nereye bağlanır?</h2>
+<ul>
+  <li><strong>Matris tersi ve çarpımı:</strong> Lineer regresyonun kapalı form çözümü $\hat{w} = (X^T X + \lambda I)^{-1} X^T y$ doğrudan matris çarpımı ve tersine dayanır.</li>
+  <li><strong>Ampirik ortalama ve genelleme:</strong> Eğitim kümesindeki kayıp $\frac{1}{n}\sum_{i=1}^n \ell(y_i, f(x_i))$, gerçek dağılım üzerindeki beklenen hatanın ampirik tahminidir — tıpkı $F_n(x)$'in $F(x)$'i tahmin etmesi gibi.</li>
+  <li><strong>Örneklem belirsizliği:</strong> $n$ küçükse ampirik tahmin oynak (yüksek varyanslı) olur; bunu bir sonraki derste <a href="lineer-regresyon-ve-duzenlilestirme.html">düzenlileştirme</a> ve <a href="bias-variance-ve-capraz-dogrulama.html">çapraz doğrulama</a> ile kontrol altına alacağız.</li>
+</ul>
+</section>
+
+</article>
+
+<script>
+(function () {
+  if (!window.Lab) return;
+  // Deterministic PRNG (Mulberry32) so frames are reproducible and fast
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function erf(x) {
+    const sign = x < 0 ? -1 : 1;
+    x = Math.abs(x);
+    const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+    const t = 1 / (1 + p * x);
+    const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+    return sign * y;
+  }
+  const normCdf = (x) => 0.5 * (1 + erf(x / Math.SQRT2));
+
+  const xs = [];
+  for (let i = 0; i <= 60; i++) xs.push(-3 + (6 * i) / 60);
+  const trueY = xs.map(normCdf);
+  const nSamples = 1500;
+  const kList = [1, 8, 64, 512];
+  const frames = kList.map((k, idx) => {
+    const rng = mulberry32(42 + idx * 101);
+    const ys = new Float64Array(nSamples);
+    const invSqrtK = 1 / Math.sqrt(k);
+    for (let i = 0; i < nSamples; i++) {
+      let s = 0;
+      for (let j = 0; j < k; j++) s += rng() < 0.5 ? -1 : 1;
+      ys[i] = s * invSqrtK;
+    }
+    const ecdf = xs.map((x) => {
+      let c = 0;
+      for (let i = 0; i < nSamples; i++) if (ys[i] <= x) c++;
+      return c / nSamples;
+    });
+    let maxDiff = 0;
+    for (let i = 0; i < xs.length; i++) maxDiff = Math.max(maxDiff, Math.abs(ecdf[i] - trueY[i]));
+    const desc = k === 1
+      ? "<strong>k = 1:</strong> Tek bir Rademacher değişkeni yalnızca -1 ve +1 değerlerini alır; ampirik CDF iki büyük sıçrama yapar ve normal eğriden çok uzaktır."
+      : k === 8
+        ? "<strong>k = 8:</strong> 9 farklı ayrık değer oluşur; basamaklar belirgin ama genel S biçimi belirmeye başladı."
+        : k === 64
+          ? "<strong>k = 64:</strong> Basamaklar inceldi; ampirik CDF neredeyse standart normal $\\Phi(x)$ eğrisinin üzerine oturdu."
+          : "<strong>k = 512:</strong> Merkezî Limit Teoremi devrede — maksimum dikey sapma $D_n$ çok küçüldü, $Y^{(512)}$ pratikte $\\mathcal{N}(0,1)$ gibi davranıyor.";
+    return { k, ecdf, maxDiff, caption: desc };
+  });
+
+  const W = 520, H = 260, padL = 46, padR = 18, padT = 18, padB = 34;
+  const sx = (x) => padL + ((x + 3) / 6) * (W - padL - padR);
+  const sy = (y) => padT + (1 - y) * (H - padT - padB);
+  const truePath = xs.map((x, i) => `${i ? "L" : "M"}${sx(x).toFixed(1)},${sy(trueY[i]).toFixed(1)}`).join(" ");
+
+  Lab.stepper(document.getElementById("clt-lab"), {
+    title: "HW0 · Merkezî Limit Teoremi (n = 1500 örneklem)",
+    frames,
+    interval: 1600,
+    render(f, idx, stage) {
+      let stepPath = `M${sx(xs[0]).toFixed(1)},${sy(f.ecdf[0]).toFixed(1)}`;
+      for (let i = 1; i < xs.length; i++) {
+        stepPath += ` H${sx(xs[i]).toFixed(1)} V${sy(f.ecdf[i]).toFixed(1)}`;
+      }
+      const gridX = [-3, -2, -1, 0, 1, 2, 3].map((v) =>
+        `<line x1="${sx(v)}" y1="${padT}" x2="${sx(v)}" y2="${H - padB}" stroke="var(--stone-200)" stroke-width="1"/>` +
+        `<text x="${sx(v)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="var(--ink-600)">${v}</text>`
+      ).join("");
+      const gridY = [0, 0.25, 0.5, 0.75, 1].map((v) =>
+        `<line x1="${padL}" y1="${sy(v)}" x2="${W - padR}" y2="${sy(v)}" stroke="var(--stone-200)" stroke-width="1"/>` +
+        `<text x="${padL - 8}" y="${sy(v) + 4}" text-anchor="end" font-size="11" fill="var(--ink-600)">${v.toFixed(2)}</text>`
+      ).join("");
+      stage.innerHTML = `<div class="ml-stat">
+        <span>k = <strong>${f.k}</strong></span>
+        <span>Maksimum sapma $\\sup_x |F_n(x) - \\Phi(x)|$: <strong>${f.maxDiff.toFixed(3)}</strong></span>
+      </div>
+      <svg class="ml-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="k=${f.k} için ampirik CDF ve standart normal CDF">
+        ${gridX}${gridY}
+        <path d="${truePath}" fill="none" stroke="var(--ink-500)" stroke-width="2" stroke-dasharray="5 4"/>
+        <path d="${stepPath}" fill="none" stroke="var(--blue-600)" stroke-width="2.4"/>
+        <g font-size="11">
+          <line x1="${padL + 10}" y1="${padT + 12}" x2="${padL + 30}" y2="${padT + 12}" stroke="var(--blue-600)" stroke-width="2.4"/>
+          <text x="${padL + 36}" y="${padT + 16}" fill="var(--ink-800)">Ampirik CDF (Y^(${f.k}))</text>
+          <line x1="${padL + 10}" y1="${padT + 28}" x2="${padL + 30}" y2="${padT + 28}" stroke="var(--ink-500)" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="${padL + 36}" y="${padT + 32}" fill="var(--ink-600)">Gerçek N(0,1) CDF Φ(x)</text>
+        </g>
+      </svg>`;
+    }
+  });
+})();
+</script>

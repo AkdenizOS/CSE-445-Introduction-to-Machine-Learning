@@ -1,0 +1,202 @@
+<style>
+.gd-svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 10px auto; background: var(--paper); border: 1px solid var(--stone-200); border-radius: var(--radius-md); }
+.gd-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; font-size: .9rem; }
+.gd-stats span { padding: 4px 10px; border-radius: var(--radius-md); background: var(--stone-050); border: 1px solid var(--stone-200); color: var(--ink-800); }
+</style>
+
+<header class="lesson-head">
+  <div class="lesson-head__meta">
+    <span class="chip chip--final">Final · Q2(b), Q5, Q9(b)</span>
+    <span class="src">Kaynak: <a href="https://github.com/AkdenizOS/CSE-445-Introduction-to-Machine-Learning/blob/main/exams/archive/2023-fall-final.pdf" target="_blank" rel="noopener noreferrer">2023 Güz Finali (PDF) ↗</a></span>
+  </div>
+  <h1>Gradyan inişi, adım büyüklüğü ve yakınsama</h1>
+  <p class="lead">Eğimden aşağı yürüyerek minimumu nasıl buluruz, adım büyüklüğü $\eta$ fazla açıldığında neden patlar, kayıp eğrisi bize ne söyler?</p>
+</header>
+
+<article class="lesson">
+
+<section class="lsec" id="guncelleme-kurali" data-min="5">
+<h2>Gradyan inişi güncelleme kuralı</h2>
+<p>Türevlenebilir bir $J(w)$ amaç fonksiyonunu minimize etmek için en temel iteratif yöntem <strong>gradyan inişidir (gradient descent)</strong>. Bir noktadaki gradyan $\nabla J(w)$ fonksiyonun en hızlı <em>arttığı</em> yönü gösterir; dolayısıyla en hızlı <em>azaldığı</em> yönde adım atmak için gradyanın tersini alırız:</p>
+
+<div class="box box--rule">
+  <span class="box__label">Kural · Gradyan inişi adımı</span>
+  <p>$$w^{(t+1)} = w^{(t)} - \eta \, \nabla J(w^{(t)})$$</p>
+  <p>Burada $\eta &gt; 0$ <strong>adım büyüklüğü (step-size / learning rate)</strong> hiperparametresidir. Konveks bir fonksiyonda (ör. lineer veya lojistik regresyon) uygun $\eta$ ile algoritma global minimuma yakınsar.</p>
+</div>
+
+<div class="box box--example">
+  <span class="box__label">Örnek · $f(w) = (w - 2)^2$ üzerinde iki adım</span>
+  <p>Türev $f'(w) = 2(w - 2)$. Başlangıç $w^{(0)} = -2$ ve $\eta = 0.25$ olsun:</p>
+  <ul>
+    <li>Adım 1: $f'(-2) = -8 \implies w^{(1)} = -2 - 0.25(-8) = 0$, kayıp $16 \to 4$.</li>
+    <li>Adım 2: $f'(0) = -4 \implies w^{(2)} = 0 - 0.25(-4) = 1$, kayıp $4 \to 1$.</li>
+  </ul>
+  <p>Minimuma ($w^* = 2$) yaklaştıkça $|f'(w)|$ küçülür ve adımlar kendiliğinden kısalır.</p>
+</div>
+
+<div class="quiz" id="gd-q1">
+  <p class="quiz__q">Bir $w^{(t)}$ noktasında tek boyutlu türev $J'(w^{(t)}) = +6 &gt; 0$ bulunuyor. Gradyan inişi bir sonraki adımda $w$'yi hangi yöne taşır?</p>
+  <button class="quiz__opt" data-correct>Sola (küçültür): $w^{(t+1)} = w^{(t)} - 6\eta &lt; w^{(t)}$<span class="why">Doğru! Pozitif eğim sağa gidildikçe kaybın arttığını gösterir; azalmak için sola gitmeliyiz.</span></button>
+  <button class="quiz__opt">Sağa (büyütür): $w^{(t+1)} = w^{(t)} + 6\eta$<span class="why">Gradyan yönünde gitmek fonksiyonu minimize değil maksimize eder (gradient ascent).</span></button>
+  <button class="quiz__opt">Hareket etmez<span class="why">Türev sıfır olmadığından $w$ güncellenir.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="adim-buyuklugu" data-min="8">
+<h2>Adım büyüklüğü ($\eta$) çok büyük veya çok küçük olursa ne olur?</h2>
+<p>Gradyan inişinin yakınsama davranışı doğrudan $\eta$ seçimine bağlıdır. $f(w) = (w - 2)^2$ için $f''(w) = 2$ (Lipschitz sabiti $L = 2$) olduğundan teorik yakınsama sınırı $0 &lt; \eta &lt; \frac{2}{L} = 1$'dir:</p>
+<ul>
+  <li><strong>$\eta$ çok küçük (ör. $0.08$):</strong> Kayıp güvenle düşer ama her adım minik olduğundan minimuma ulaşmak çok uzun sürer.</li>
+  <li><strong>$\eta$ dengeli (ör. $0.35$):</strong> Birkaç adımda doğrudan minimumun dibine oturur.</li>
+  <li><strong>$\eta$ çok büyük (ör. $1.15 &gt; 1$):</strong> Her adımda çukurun diğer duvarına daha yüksek bir noktadan sıçrar (<em>overshoot</em>) ve yakınsamak yerine <strong>ıraksar (diverge)</strong>!</li>
+</ul>
+
+<p>Aşağıdaki simülatörde üç farklı $\eta$ değerini seç ve gerçek gradyan inişi adımlarının parabol üzerinde nereye sıçradığını izle:</p>
+
+<div id="gd-lab"></div>
+
+<div class="box box--trap">
+  <span class="box__label">Tuzak · 2023 Finali Soru 5</span>
+  <p><em>"True or False: If the step-size for gradient descent is too large, it may not converge."</em> → <strong>Doğru (True)</strong>. Konveks ve pürüzsüz bir fonksiyonda bile $\eta &gt; 2/L$ seçilirse algoritma salınarak uzaklaşır.</p>
+</div>
+
+<div class="quiz" id="gd-q2">
+  <p class="quiz__q">$f(w) = (w - 2)^2$ için $w^{(0)} = 0$ ve $\eta = 1.0$ seçilirse $w^{(1)}, w^{(2)}, w^{(3)}$ dizisi nasıl davranır?</p>
+  <button class="quiz__opt">Doğrudan $w^* = 2$'ye yakınsar<span class="why">$w^{(1)} = 0 - 1\cdot(-4) = 4$ olur, minimumu atlar.</span></button>
+  <button class="quiz__opt" data-correct>$0 \to 4 \to 0 \to 4 \dots$ biçiminde sonsuza kadar salınır ve yakınsamaz<span class="why">Doğru! $w^{(1)} = 4$, $f'(4) = +4 \implies w^{(2)} = 4 - 4 = 0$; tam sınır değeri $\eta = 2/L = 1$'de sürekli salınım oluşur.</span></button>
+  <button class="quiz__opt">İlk adımda 0'da sabit kalır<span class="why">$f'(0) = -4 \ne 0$ olduğundan hareket eder.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="kayip-egrisi-sgd" data-min="5">
+<h2>Eğitim/test kayıp eğrisi ve türevlenebilirlik</h2>
+<p>HW2'deki lojistik regresyon ödevinde (2023 Finali Q2(b)) $J(w,b)$'nin iterasyon sayısına göre grafiğini çizmek optimizasyonun sağlığını anlamanın en hızlı yoludur:</p>
+<ul>
+  <li>Eğri <strong>düzgün azalıp platoya oturuyorsa</strong> $\eta$ uygundur.</li>
+  <li>Eğri <strong>çok yavaş düşüyorsa</strong> $\eta$ fazla küçüktür.</li>
+  <li>Eğri <strong>yukarı fırlıyor veya şiddetle zikzak çiziyorsa</strong> $\eta$ fazla büyüktür.</li>
+  <li>Veri kümesi çok büyükse her adımda tüm $n$ örnek yerine tek örnek (<strong>SGD</strong>) veya küçük grup (<strong>mini-batch GD</strong>) kullanılır; kayıp eğrisi hafif gürültülü olsa da her iterasyon çok daha hızlıdır.</li>
+</ul>
+
+<div class="box box--intuition">
+  <span class="box__label">Sezgi · Türev yoksa iniş de yok</span>
+  <p>Final Q9(b)'de George'un basamak fonksiyonunu önermesinin neden bozuk olduğunu şimdi optimizasyon gözüyle bir kez daha görüyoruz: $w^{(t+1)} = w^{(t)} - \eta \nabla J(w^{(t)})$ formülü, $\nabla J = 0$ olunca $w^{(t+1)} = w^{(t)}$ verir ve öğrenme tamamen durur.</p>
+</div>
+
+<div class="quiz" id="gd-q3">
+  <p class="quiz__q">Lojistik regresyonu tam gradyan inişiyle eğitirken her iterasyonda $J_{\text{train}}(w, b)$ hızla büyümeye başladı. İlk şüphelenmen gereken neden hangisidir?</p>
+  <button class="quiz__opt" data-correct>Adım büyüklüğü $\eta$ çok büyük seçilmiştir (veya güncellemede eksi yerine artı işareti kullanılmıştır)<span class="why">Doğru! Konveks bir kayıp fonksiyonunda eğitim kaybının patlaması tipik olarak aşırı büyük $\eta$ veya işaret hatasıdır.</span></button>
+  <button class="quiz__opt">Veri kümesi çok küçüktür<span class="why">Küçük veri overfitting'e yol açar ama eğitim kaybının patlamasına neden olmaz.</span></button>
+  <button class="quiz__opt">Düzenlileştirme katsayısı $\lambda$ çok küçüktür<span class="why">Küçük $\lambda$ eğitim kaybının daha da düşmesine izin verir, patlamasına yol açmaz.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="baglanti-nn" data-min="4">
+<h2>Çok katmanlı ağlara geçiş</h2>
+<p>Gradyan inişi tek bir ağırlık vektöründe kolaydır; peki binlerce ağırlığın katman katman iç içe geçtiği bir yapay sinir ağında $\nabla J(w)$ gradyanını verimli biçimde nasıl hesaplarız? Son derste <a href="sinir-aglari-ve-backpropagation.html">sinir ağları ve backpropagation</a> mekanizmasını adım adım çözüyoruz.</p>
+</section>
+
+</article>
+
+<script>
+(function () {
+  if (!window.Lab) return;
+  const f = (w) => (w - 2) * (w - 2);
+  const df = (w) => 2 * (w - 2);
+
+  function pick(id, presets, draw) {
+    const host = document.getElementById(id), bar = document.createElement("div");
+    bar.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:12px 0";
+    let body = document.createElement("div");
+    host.append(bar, body);
+    presets.forEach((p) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn btn--sm"; b.textContent = p.label;
+      b.addEventListener("click", () => {
+        Array.from(bar.children).forEach((x) => { x.classList.toggle("btn--accent", x === b); x.setAttribute("aria-pressed", x === b); });
+        const fresh = document.createElement("div");
+        body.replaceWith(fresh); body = fresh;
+        draw(fresh, p);
+      });
+      bar.append(b);
+    });
+    bar.firstChild.click();
+  }
+
+  function runGD(eta, steps) {
+    let w = -1.5;
+    const hist = [w];
+    const frames = [{
+      t: 0, w, loss: f(w), grad: df(w), hist: hist.slice(),
+      caption: `<strong>Başlangıç ($t=0$):</strong> $w^{(0)} = ${w.toFixed(2)}$, kayıp $f(w) = ${f(w).toFixed(2)}$, eğim $f'(w) = ${df(w).toFixed(2)}$.`
+    }];
+    for (let t = 1; t <= steps; t++) {
+      const g = df(w);
+      const next = w - eta * g;
+      hist.push(next);
+      const status = Math.abs(next - 2) < 0.08
+        ? "Minimuma ($w^*=2$) yakınsadı!"
+        : Math.abs(next - 2) > Math.abs(w - 2)
+          ? "<strong>Minimumu aştı ve uzaklaşıyor (ıraksama)!</strong>"
+          : "Kayıp azaldı, minimuma yaklaşıyor.";
+      frames.push({
+        t, w: next, prev: w, loss: f(next), grad: df(next), hist: hist.slice(),
+        caption: `<strong>Adım ${t}:</strong> $w^{(${t})} = ${w.toFixed(2)} - ${eta}\\cdot(${g.toFixed(2)}) = ${next.toFixed(2)}$, $f(w) = ${f(next).toFixed(2)}$. ${status}`
+      });
+      w = next;
+    }
+    return frames;
+  }
+
+  const W = 500, H = 250, padL = 44, padR = 20, padT = 18, padB = 34;
+  const presets = [
+    { label: "Dengeli (η = 0.35)", eta: 0.35, steps: 6, xMin: -2.5, xMax: 6.5, yMax: 16 },
+    { label: "Çok küçük (η = 0.08)", eta: 0.08, steps: 6, xMin: -2.5, xMax: 6.5, yMax: 16 },
+    { label: "Çok büyük (η = 1.15 · Iraksar)", eta: 1.15, steps: 5, xMin: -6, xMax: 10, yMax: 65 }
+  ];
+
+  pick("gd-lab", presets, (el, p) => {
+    const sx = (x) => padL + ((x - p.xMin) / (p.xMax - p.xMin)) * (W - padL - padR);
+    const sy = (y) => padT + (1 - Math.min(y, p.yMax) / p.yMax) * (H - padT - padB);
+    const curvePts = [];
+    for (let i = 0; i <= 80; i++) {
+      const x = p.xMin + ((p.xMax - p.xMin) * i) / 80;
+      const y = f(x);
+      if (y <= p.yMax * 1.05) curvePts.push(`${curvePts.length ? "L" : "M"}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`);
+    }
+    const curve = curvePts.join(" ");
+
+    Lab.stepper(el, {
+      title: `f(w) = (w − 2)² · ${p.label}`,
+      frames: runGD(p.eta, p.steps),
+      interval: 1200,
+      render(fr, idx, stage) {
+        const trail = fr.hist.map((wx, k) => {
+          if (k === 0) return "";
+          const prev = fr.hist[k - 1];
+          return `<line x1="${sx(prev).toFixed(1)}" y1="${sy(f(prev)).toFixed(1)}" x2="${sx(wx).toFixed(1)}" y2="${sy(f(wx)).toFixed(1)}" stroke="var(--orange-600)" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+        }).join("");
+        const dots = fr.hist.map((wx, k) => {
+          const isCur = k === fr.hist.length - 1;
+          return `<circle cx="${sx(wx).toFixed(1)}" cy="${sy(f(wx)).toFixed(1)}" r="${isCur ? 6 : 3.5}" fill="${isCur ? "var(--orange-600)" : "var(--blue-500)"}" stroke="var(--paper)" stroke-width="1.5"/>`;
+        }).join("");
+        stage.innerHTML = `<div class="gd-stats">
+          <span>t = <strong>${fr.t}</strong></span>
+          <span>w = <strong>${fr.w.toFixed(2)}</strong></span>
+          <span>f(w) = <strong>${fr.loss.toFixed(2)}</strong></span>
+          <span>f'(w) = <strong>${fr.grad.toFixed(2)}</strong></span>
+        </div>
+        <svg class="gd-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gradyan inişi adımı ${fr.t}">
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--ink-400)" stroke-width="1.2"/>
+          <line x1="${sx(2)}" y1="${padT}" x2="${sx(2)}" y2="${H - padB}" stroke="var(--ok)" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <text x="${sx(2)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="var(--ok)">w* = 2</text>
+          <path d="${curve}" fill="none" stroke="var(--blue-600)" stroke-width="2.4"/>
+          ${trail}
+          ${dots}
+        </svg>`;
+      }
+    });
+  });
+})();
+</script>

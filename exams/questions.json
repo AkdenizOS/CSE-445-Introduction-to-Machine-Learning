@@ -1,0 +1,543 @@
+{
+  "version": 2,
+  "sources": {
+    "final-2023": "2023 Güz Finali (15/01/2024)",
+    "alistirma": "Alıştırma · CSE 445 ders notları ve HW0"
+  },
+  "groups": [
+    {
+      "id": "2023-final",
+      "title": "2023 Güz finali",
+      "exam": "final",
+      "primary": true,
+      "note": "Akdeniz Üniversitesi Bilgisayar Mühendisliği, 15/01/2024 tarihli Machine Learning final sınavı (100 dk, 11 soru, 100 puan)."
+    },
+    {
+      "id": "alistirma",
+      "title": "Alıştırma · CSE 445 ders notları ve HW0",
+      "exam": "practice",
+      "note": "HW0 Python çözümleri ve ders kavramlarından türetilmiş alıştırma soruları; çıkmış sınav sorusu değildir."
+    }
+  ],
+  "topics": [
+    {
+      "id": "matris-ve-olasilik",
+      "title": "Lineer cebir, ampirik CDF ve Merkezî Limit Teoremi",
+      "lesson": "matris-ve-olasilik"
+    },
+    {
+      "id": "lineer-regresyon-ve-duzenlilestirme",
+      "title": "Lineer regresyon, Ridge (L2) ve Lasso (L1)",
+      "lesson": "lineer-regresyon-ve-duzenlilestirme"
+    },
+    {
+      "id": "bias-variance-ve-capraz-dogrulama",
+      "title": "Genelleme, bias–variance ve çapraz doğrulama",
+      "lesson": "bias-variance-ve-capraz-dogrulama"
+    },
+    {
+      "id": "lojistik-regresyon",
+      "title": "Lojistik regresyon, sigmoid ve karar sınırları",
+      "lesson": "lojistik-regresyon"
+    },
+    {
+      "id": "gradyan-inisi-ve-optimizasyon",
+      "title": "Gradyan inişi, adım büyüklüğü ve yakınsama",
+      "lesson": "gradyan-inisi-ve-optimizasyon"
+    },
+    {
+      "id": "sinir-aglari-ve-backpropagation",
+      "title": "Sinir ağları, aktivasyon ve backpropagation",
+      "lesson": "sinir-aglari-ve-backpropagation"
+    }
+  ],
+  "papers": [
+    {
+      "id": "2023-fall-final",
+      "title": "CSE 445 · 2023 Güz Final Sınavı (15/01/2024)",
+      "term": "2023-2024 güz",
+      "exam": "final",
+      "file": "exams/archive/2023-fall-final.pdf",
+      "note": "Akdeniz Üniversitesi Bilgisayar Mühendisliği, 100 dakika, 11 soru (100 puan)."
+    }
+  ],
+  "questions": [
+    {
+      "id": "2023-final-q1",
+      "type": "open",
+      "group": "2023-final",
+      "topics": ["lineer-regresyon-ve-duzenlilestirme"],
+      "exam": "final",
+      "label": "2023 Güz Finali · Soru 1 (15 puan)",
+      "number": "Soru 1",
+      "points": 15,
+      "lang": "en",
+      "image": "exams/crops/2023-final-q1.webp",
+      "imageWidth": 1310,
+      "imageHeight": 650,
+      "imageAlt": "2023 Güz Finali Soru 1: Ridge (L2), Lasso (L1), L_inf ve L_1/2 norm kısıt bölgeleri",
+      "paper": "exams/archive/2023-fall-final.pdf#page=1",
+      "summary": "Düzenlileştirilmiş regresyonda L_inf ve L_(1/2) norm cezalarının oluşturduğu kısıt bölgelerini L1 ve L2 üzerine çizme.",
+      "stemHtml": "<p>Düzenlileştirilmiş regresyon problemi $\\hat{w}_r = \\arg\\min_w \\sum_{i=1}^n (y_i - x_i^T w)^2 + \\lambda r(w)$ biçiminde veriliyor. Şekilde $L_2$ (çember) ve $L_1$ (eşkenar dörtgen) birim kısıt bölgeleri gösterilmiştir.</p><p>$L_\\infty$-norm cezası $r(w) = \\max_i |w_i|$ ve $L_{1/2}$-norm cezası $r(w) = \\|w\\|_{1/2} = \\sum_{j=1}^d \\sqrt{|w_j|}$ için oluşan iki yeni birim bölgeyi sol şeklin ($\\beta_1, \\beta_2$ düzlemi) üzerine çiziniz.</p>",
+      "hints": [
+        "İki boyutta ($\\beta_1, \\beta_2$) her norm için $r(\\beta) \\le 1$ eşitsizliğini yaz ve eksen kesişim noktalarını ($(\\pm 1, 0)$, $(0, \\pm 1)$) kontrol et.",
+        "$L_\\infty$: $\\max(|\\beta_1|, |\\beta_2|) \\le 1 \\iff |\\beta_1| \\le 1$ ve $|\\beta_2| \\le 1$.",
+        "$L_{1/2}$: $\\sqrt{|\\beta_1|} + \\sqrt{|\\beta_2|} \\le 1$. Örneğin $\\beta_1 = \\beta_2 > 0$ köşegeni üzerinde $\\beta_1 = \\beta_2 = 1/4 = 0.25$ olur (içe bükük / içbükey)."
+      ],
+      "solutionHtml": "<p>Birim kısıt bölgeleri $r(\\beta_1, \\beta_2) \\le 1$ kümesinin geometrisine göre çizilir ve tümü dört eksen noktasından $(\\pm 1, 0)$ ve $(0, \\pm 1)$ geçer:</p><ul><li><strong>$L_\\infty$ bölgesi (dış kare):</strong> $\\max(|\\beta_1|, |\\beta_2|) \\le 1$ eşitsizliği, köşeleri $(\\pm 1, \\pm 1)$ olan ve eksenlere paralel kenarlı bir <strong>kare</strong> verir. $L_2$ birim çemberini dıştan teğet biçimde sarar ($L_2 \\subset L_\\infty$).</li><li><strong>$L_{1/2}$ bölgesi (içbükey yıldız / astroid benzeri):</strong> $\\sqrt{|\\beta_1|} + \\sqrt{|\\beta_2|} \\le 1$ eşitsizliği $L_1$ eşkenar dörtgeninin tamamen <strong>içinde</strong> kalır. Köşegen üzerindeki sınır noktası $(\\pm 0.25, \\pm 0.25)$ olduğundan kenarlar orijine doğru içe büküktür (konveks değildir) ve eksenlerde keskin sivri uçlar oluşturur; bu nedenle $L_1$'den bile daha güçlü seyreklik (sparsity) eğilimi taşır.</li></ul><p>İç içe kapsama sırası: $L_{1/2} \\subset L_1 \\subset L_2 \\subset L_\\infty$.</p>",
+      "ref": "2023 Güz Finali · Soru 1 (s. 1)",
+      "sources": ["final-2023"]
+    },
+    {
+      "id": "2023-final-q2",
+      "type": "open",
+      "group": "2023-final",
+      "topics": ["lojistik-regresyon", "gradyan-inisi-ve-optimizasyon"],
+      "exam": "final",
+      "label": "2023 Güz Finali · Soru 2 (10 puan)",
+      "number": "Soru 2",
+      "points": 10,
+      "lang": "en",
+      "image": "exams/crops/2023-final-q2.webp",
+      "imageWidth": 1310,
+      "imageHeight": 430,
+      "imageAlt": "2023 Güz Finali Soru 2: MNIST 2 ve 7 ikili sınıflandırmasında L2 düzenlileştirmeli lojistik regresyon",
+      "paper": "exams/archive/2023-fall-final.pdf#page=1",
+      "summary": "MNIST 2 vs 7 ikili sınıflandırmasında düzenli lojistik regresyon için sınıflandırma kuralı ve iterasyona göre eğitim/test kayıp eğrileri.",
+      "stemHtml": "<p>HW 2'de MNIST veri setinde bir rakamın <code>7</code> ($y_i = +1$) mi yoksa <code>2</code> ($y_i = -1$) mi olduğunu bulmak için $L_2$-düzenlileştirmeli lojistik regresyon kullanıldı:</p><p>$$J(w,b) = \\frac{1}{n}\\sum_{i=1}^n \\log\\bigl(1 + \\exp(-y_i(b + x_i^T w))\\bigr) + \\lambda \\|w\\|_2^2$$</p><p><strong>(a)</strong> Parametreleri öğrendikten sonra yeni bir $x$ noktasını hangi kurala göre sınıflandırırsınız?<br><strong>(b)</strong> Hem eğitim (training) hem test kümesi için $J(w,b)$ amaç fonksiyonunun iterasyon sayısına göre nasıl değiştiğini aynı grafik üzerinde çiziniz.</p>",
+      "hints": [
+        "(a) $P(Y=+1 \\mid x) = \\sigma(b + x^T w) \\ge 0.5$ koşulu lineer skor $b + x^T w$'nin işaretine indirgenir.",
+        "(b) Gradyan inişinde her iki eğri de hızla düşüp yataylaşır; test kaybı eğitim kaybından biraz daha yukarıda (ve çok uzun eğitimde hafifçe yükselerek) seyreder."
+      ],
+      "solutionHtml": "<p><strong>(a) Sınıflandırma kuralı:</strong> Öğrenilen $(\\hat{w}, \\hat{b})$ parametreleriyle yeni bir $x$ örneği için lineer skor $z = \\hat{b} + x^T \\hat{w}$ hesaplanır:</p><p>$$\\hat{y} = \\operatorname{sign}(\\hat{b} + x^T \\hat{w}) = \\begin{cases} +1 \\text{ (``7'')}, & \\hat{b} + x^T \\hat{w} \\ge 0 \\iff \\sigma(\\hat{b} + x^T \\hat{w}) \\ge 0.5, \\\\ -1 \\text{ (``2'')}, & \\hat{b} + x^T \\hat{w} < 0 \\iff \\sigma(\\hat{b} + x^T \\hat{w}) < 0.5. \\end{cases}$$</p><p><strong>(b) Eğitim ve test $J(w,b)$ eğrileri:</strong> Yatay eksen <em>iterasyon sayısı</em>, dikey eksen $J(w,b)$ kaybıdır. Her iki eğri de başlangıçta yüksek bir değerden (ağırlıklar sıfırken $\\log 2 \\approx 0.693$) hızlıca azalır ve bir platoya yakınsar. Eğitim kaybı ($J_{\\text{train}}$) monoton azalırken test kaybı ($J_{\\text{test}}$) genelleme farkı nedeniyle eğitim eğrisinin <strong>üzerinde</strong> kalır; düzenlileştirme zayıfsa çok ileri iterasyonlarda hafifçe yukarı dönebilir (overfitting).</p>",
+      "note": "Sınav kâğıdında yazım hatası olarak her iki sınıf için de Y=1 ve y_i ∈ {1, 1} basılmıştır; ikili lojistik regresyonda etiketler y_i ∈ {-1, +1} alınır.",
+      "ref": "2023 Güz Finali · Soru 2 (s. 1)",
+      "sources": ["final-2023"]
+    },
+    {
+      "id": "2023-final-q3",
+      "type": "open",
+      "group": "2023-final",
+      "topics": ["lojistik-regresyon", "lineer-regresyon-ve-duzenlilestirme"],
+      "exam": "final",
+      "label": "2023 Güz Finali · Soru 3 (15 puan)",
+      "number": "Soru 3",
+      "points": 15,
+      "lang": "en",
+      "image": "exams/crops/2023-final-q3.webp",
+      "imageWidth": 1310,
+      "imageHeight": 868,
+      "imageAlt": "2023 Güz Finali Soru 3: 2B veride Lasso lojistik regresyon, w0=0 ve w2=0 karar sınırları",
+      "paper": "exams/archive/2023-fall-final.pdf#page=1",
+      "summary": "2B veride optimal Lasso karar sınırı, yalnızca w0 büyük lambda ile sıfırlandığında (orijinden geçen doğru) ve yalnızca w2 sıfırlandığında (dikey doğru) karar sınırları.",
+      "stemHtml": "<p>Şekildeki $(x_1, x_2)$ ızgarasında <code>+</code> ve <code>o</code> sınıflarına Lasso-düzenlileştirmeli lojistik regresyon ($w_0 + w_1 x_1 + w_2 x_2 = 0$) uygulanıyor:</p><p><strong>(a)</strong> Sol şekle optimal modele karşılık gelen olası bir karar sınırı çiziniz.<br><strong>(b)</strong> Yalnızca $w_0$ parametresine çok büyük $\\lambda$ ile ceza uygulanıp $w_0 = 0$ yapılırsa (diğerleri serbest), orta şekle olası bir karar sınırı çiziniz.<br><strong>(c)</strong> Benzer biçimde yalnızca $w_2$ parametresi çok büyük $\\lambda$ ile $w_2 = 0$ yapılırsa, sağ şekle olası bir karar sınırı çiziniz.</p>",
+      "hints": [
+        "Karar sınırı denklemi $w_0 + w_1 x_1 + w_2 x_2 = 0$ doğrusudur.",
+        "(b) $w_0 = 0$ olduğunda $w_1 x_1 + w_2 x_2 = 0$ doğrusu mutlaka orijinden $(0,0)$ geçmelidir!",
+        "(c) $w_2 = 0$ olduğunda $w_0 + w_1 x_1 = 0 \\implies x_1 = -w_0/w_1$ olur; yani $x_2$'den bağımsız <strong>dikey</strong> bir doğru çıkar."
+      ],
+      "solutionHtml": "<ul><li><strong>(a) Optimal model (sol şekil):</strong> Tüm <code>+</code> noktaları solda ($x_1 \\le 3.5$), tüm <code>o</code> noktaları sağda ($x_1 \\ge 5$) yer alır. İki sınıfı hatasız ve geniş marjinle ayıran, $x_1 \\approx 4$ civarından geçen dikey veya hafif eğimli bir doğru çizilir.</li><li><strong>(b) Yalnızca $w_0 \\to 0$ (orta şekil):</strong> Kesim noktası sıfırlanınca sınır $w_1 x_1 + w_2 x_2 = 0$ olur ve <strong>orijinden $(0,0)$ geçmek zorundadır</strong>. Orijinden başlayıp sağ-yukarı uzanan (yaklaşık $x_2 \\approx 0.85\\,x_1$ eğimli) bir doğru üst-soldaki beş <code>+</code> noktasını tüm <code>o</code> noktalarından ayırır; yalnızca en alttaki tek <code>+</code> noktası yanlış tarafta kalır.</li><li><strong>(c) Yalnızca $w_2 \\to 0$ (sağ şekil):</strong> $x_2$'nin katsayısı sıfırlanınca sınır $w_0 + w_1 x_1 = 0 \\implies x_1 = -w_0/w_1$ biçiminde <strong>tam dikey</strong> bir doğruya dönüşür. $x_1 \\approx 4$ çizgisindeki dikey doğru tüm <code>+</code> ve <code>o</code> noktalarını sıfır hatayla ayırır.</li></ul>",
+      "ref": "2023 Güz Finali · Soru 3 (s. 1)",
+      "sources": ["final-2023"]
+    },
+    {
+      "id": "2023-final-q4",
+      "type": "mcq",
+      "group": "2023-final",
+      "topics": ["bias-variance-ve-capraz-dogrulama"],
+      "exam": "final",
+      "label": "2023 Güz Finali · Soru 4 (2.5 puan)",
+      "number": "Soru 4",
+      "points": 2.5,
+      "lang": "en",
+      "paper": "exams/archive/2023-fall-final.pdf#page=2",
+      "stem": "True or False: The training error of a function on the training set provides a good estimate of the true error of that function.",
+      "options": [
+        "Doğru (True)",
+        "Yanlış (False)"
+      ],
+      "answer": 1,
+      "why": "Yanlış (False). Model aynı eğitim verisine uydurulduğu için eğitim hatası gerçek (genelleme) hatasını iyimser biçimde olduğundan düşük tahmin eder; özellikle karmaşık modellerde (overfitting) eğitim hatası sıfıra yaklaşırken gerçek hata yüksek kalabilir. Doğru kestirim için ayrı bir doğrulama/test kümesi veya çapraz doğrulama gerekir.",
+      "ref": "2023 Güz Finali · Soru 4 (s. 2)",
+      "sources": ["final-2023"]
+    },
+    {
+      "id": "2023-final-q5",
+      "type": "mcq",
+      "group": "2023-final",
+      "topics": ["gradyan-inisi-ve-optimizasyon"],
+      "exam": "final",
+      "label": "2023 Güz Finali · Soru 5 (2.5 puan)",
+      "number": "Soru 5",
+      "points": 2.5,
+      "lang": "en",
+      "paper": "exams/archive/2023-fall-final.pdf#page=2",
+      "stem": "True or False: If the step-size for gradient descent is too large, it may not converge.",
+      "options": [
+        "Doğru (True)",
+        "Yanlış (False)"
+      ],
+      "answer": 0,
+      "why": "Doğru (True). Adım büyüklüğü (learning rate η) çok büyük seçildiğinde gradyan inişi minimum noktasını sürekli aşar (overshoot), artan genlikle salınır ve yakınsamak yerine ıraksayabilir.",
+      "ref": "2023 Güz Finali · Soru 5 (s. 2)",
+      "sources": ["final-2023"]
+    },
+    {
+      "id": "2023-final-q6",
+      "type": "mcq",
+      "group": "2023-final",
+      "topics": ["sinir-aglari-ve-backpropagation"],
+      "exam": "final",
+      "label": "2023 Güz Finali · Soru 6 (2.5 puan)",
+      "number": "Soru 6",
+      "points": 2.5,
+      "lang": "en",
+      "paper": "exams/archive/2023-fall-final.pdf#page=2",
+      "stem": "True or False: We use non-linear activation functions in a neural network's hidden layers so that the network learns non-linear decision boundaries.",
+      "options": [
+        "Doğru (True)",
+        "Yanlış (False)"
+      ],
+      "answer": 0,
+      "why": "Doğru (True). Gizli katmanlarda doğrusal olmayan aktivasyon (ReLU, sigmoid, tanh vb.) kullanılmazsa art arda gelen doğrusal dönüşümlerin bileşimi (W₂(W₁x)) yine tek bir doğrusal modele çöker ve ağ doğrusal olmayan karar sınırlarını öğrenemez.",
+      "ref": "2023 Güz Finali · Soru 6 (s. 2)",
+      "sources": ["final-2023"]
+    },
+    {
+      "id": "2023-final-q7",
+      "type": "mcq",
+      "group": "2023-final",
+      "topics": ["sinir-aglari-ve-backpropagation"],
+      "exam": "final",
+      "label": "2023 Güz Finali · Soru 7 (2.5 puan)",
+      "number": "Soru 7",
+      "points": 2.5,
+      "lang": "en",
+      "paper": "exams/archive/2023-fall-final.pdf#page=2",
+      "stem": "True or False: Given a neural network, the time complexity of the backward pass step in the backpropagation algorithm can be prohibitively larger compared to the relatively low time complexity of the forward pass step.",
+      "options": [
+        "Doğru (True)",
+        "Yanlış (False)"
+      ],
+      "answer": 1,
+      "why": "Yanlış (False). Geri yayılım (backpropagation), ileri geçişte hesaplanan ara değerleri saklayarak dinamik programlama mantığıyla hesaplama grafını ters yönde bir kez dolaşır. Bu nedenle geri geçişin zaman karmaşıklığı ileri geçişle aynı asimptotik mertebededir (O(forward), pratikte yaklaşık 2 kat işlem).",
+      "ref": "2023 Güz Finali · Soru 7 (s. 2)",
+      "sources": ["final-2023"]
+    },
+    {
+      "id": "2023-final-q8",
+      "type": "open",
+      "group": "2023-final",
+      "topics": ["lineer-regresyon-ve-duzenlilestirme"],
+      "exam": "final",
+      "label": "2023 Güz Finali · Soru 8 (10 puan)",
+      "number": "Soru 8",
+      "points": 10,
+      "lang": "en",
+      "image": "exams/crops/2023-final-q8.webp",
+      "imageWidth": 1310,
+      "imageHeight": 310,
+      "imageAlt": "2023 Güz Finali Soru 8: X=[-4;5;3], Y=[-10;12;8] ve lambda=10 ile tek parametreli düzenli regresyon",
+      "paper": "exams/archive/2023-fall-final.pdf#page=2",
+      "summary": "X=[-4; 5; 3], Y=[-10; 12; 8] ve λ=10 için tek parametreli düzenli regresyonda en yakın optimal w değerini bulma.",
+      "stemHtml": "<p>Eğitim girdileri $X = [-4; 5; 3]$ ve hedefler $Y = [-10; 12; 8]$ veriliyor. Modelde yalnızca tek bir $w$ parametresi vardır ve amaç fonksiyonu:</p><p>$$\\hat{w}_r = \\arg\\min_w \\frac{1}{n}\\sum_{i=1}^n (y_i - x_i w)^2 + \\lambda |w|$$</p><p>$\\lambda = 10$ iken optimal parametreye en yakın seçenek hangisidir? İşleminizi kısaca gösteriniz:<br><strong>(a)</strong> 3.0 &emsp; <strong>(b)</strong> 4.0 &emsp; <strong>(c)</strong> 5.0 &emsp; <strong>(d)</strong> 6.0</p>",
+      "hints": [
+        "Önce toplamları hesapla: $n = 3$, $\\sum x_i^2 = (-4)^2 + 5^2 + 3^2 = 50$ ve $\\sum x_i y_i = (-4)(-10) + 5(12) + 3(8) = 124$.",
+        "Düzenlileştirmesiz OLS çözümü $w_{\\text{OLS}} = \\frac{\\sum x_i y_i}{\\sum x_i^2} = \\frac{124}{50} = 2.48$'dir. Pozitif $\\lambda$ cezası $w$'yi sıfıra doğru küçültür ($0 \\le \\hat{w}_r < 2.48$)."
+      ],
+      "solutionHtml": "<p>Önce veri toplamlarını bulalım ($n = 3$):</p><p>$$\\sum_{i=1}^3 x_i^2 = (-4)^2 + 5^2 + 3^2 = 16 + 25 + 9 = 50, \\qquad \\sum_{i=1}^3 x_i y_i = 40 + 60 + 24 = 124.$$</p><p><strong>1. Formüldeki Lasso ($\\lambda |w|$) çözümü:</strong> $w > 0$ varsayımıyla türevi sıfıra eşitleyelim:</p><p>$$\\frac{d}{dw}\\left[\\frac{1}{3}(50 w^2 - 248 w + 308) + 10 w\\right] = \\frac{100}{3} w - \\frac{248}{3} + 10 = 0 \\implies 100 w = 218 \\implies \\hat{w}_{\\text{Lasso}} = 2.18.$$</p><p><strong>2. Soru metninde geçen Ridge ($\\lambda w^2$) ifadesiyle kontrol:</strong> $L_2^2$ cezası kullanılsaydı $\\frac{100}{3}w - \\frac{248}{3} + 20w = 0 \\implies \\hat{w}_{\\text{Ridge}} = \\frac{248}{160} = 1.55$ (veya $1/n$ olmadan $\\frac{124}{60} \\approx 2.07$) çıkardı.</p><p>Her iki yorumda da düzenlileştirme $w_{\\text{OLS}} = 2.48$ değerini sıfıra doğru çektiği için verilen seçenekler $\\{3.0, 4.0, 5.0, 6.0\\}$ arasında en yakın doğru seçenek <strong>(a) 3.0</strong>'dır.</p>",
+      "note": "Sınav kâğıdındaki formülde Lasso (λ|w|) yazılı olup son cümlede 'ridge regression' ifadesi geçmektedir; iki çözüm de 2.48'in altında olduğundan en yakın şık (a) 3.0 değişmez.",
+      "ref": "2023 Güz Finali · Soru 8 (s. 2)",
+      "sources": ["final-2023"]
+    },
+    {
+      "id": "2023-final-q9",
+      "type": "open",
+      "group": "2023-final",
+      "topics": ["lojistik-regresyon", "gradyan-inisi-ve-optimizasyon"],
+      "exam": "final",
+      "label": "2023 Güz Finali · Soru 9 (15 puan)",
+      "number": "Soru 9",
+      "points": 15,
+      "lang": "en",
+      "image": "exams/crops/2023-final-q9.webp",
+      "imageWidth": 1310,
+      "imageHeight": 920,
+      "imageAlt": "2023 Güz Finali Soru 9: Lojistik regresyonda sigmoid yerine doğrusal fonksiyon (Lennie) ve basamak fonksiyonu (George) eleştirisi",
+      "paper": "exams/archive/2023-fall-final.pdf#page=2",
+      "summary": "Lojistik regresyonda sigmoid yerine doğrusal çıktı (Lennie) veya basamak/işaret fonksiyonu (George) kullanmanın neden hatalı olduğunu açıklama.",
+      "stemHtml": "<p>HW 2'deki lojistik regresyon modelinde $P(Y=y \\mid x, w) = \\sigma(y(w^T x + b)) = \\frac{1}{1+\\exp(-y(w^T x + b))}$ kullanılıyor ve model gradyan inişiyle eğitiliyor:</p><p><strong>(a)</strong> Lennie sigmoid'i tamamen kaldırıp $y = w^T x + b$ kullanmayı öneriyor. Lennie'nin yaklaşımındaki sorun nedir?<br><strong>(b)</strong> George ise sigmoid yerine sağdaki basamak/işaret fonksiyonunu kullanmayı öneriyor. George'un yaklaşımındaki sorun nedir?</p>",
+      "hints": [
+        "(a) Olasılıklar $[0, 1]$ aralığında olmalıdır; ayrıca doğru sınıflandırılmış fakat sınırdan çok uzak bir nokta kare kayıpta nasıl bir etki yapar?",
+        "(b) Gradyan inişinde ağırlık güncellemesi $w \\leftarrow w - \\eta \\nabla J(w)$ türeve bağlıdır; basamak fonksiyonunun türevi nedir?"
+      ],
+      "solutionHtml": "<p><strong>(a) Lennie'nin yaklaşımındaki sorun (sigmoid'i kaldırmak):</strong></p><ul><li>$w^T x + b$ ifadesi $(-\\infty, +\\infty)$ aralığında sınırsız değerler alır; $[0,1]$ aralığında geçerli bir olasılık üretmez.</li><li>Karesel kayıpla eğitildiğinde sınırdan çok uzaktaki doğru sınıflandırılmış noktalar bile büyük hata üretir (aykırı değerlere / outlier'lara aşırı duyarlılık) ve karar sınırını bozar.</li></ul><p><strong>(b) George'un yaklaşımındaki sorun (basamak / işaret fonksiyonu):</strong></p><ul><li>Basamak fonksiyonu $z = 0$ noktasında süreksiz (türevlenemez), $z \\ne 0$ olan her yerde ise sabittir ve türevi <strong>sıfırdır</strong> ($f'(z) = 0$).</li><li>Türev her yerde sıfır veya tanımsız olduğundan gradyan inişi ağırlıkları hangi yönde ve ne kadar güncelleyeceğini bilemez; optimizasyon ilerlemez. Ayrıca $0$ ve $1$ dışında kalibre olasılık bilgisi vermez.</li></ul>",
+      "ref": "2023 Güz Finali · Soru 9 (s. 2)",
+      "sources": ["final-2023"]
+    },
+    {
+      "id": "2023-final-q10",
+      "type": "open",
+      "group": "2023-final",
+      "topics": ["bias-variance-ve-capraz-dogrulama", "lineer-regresyon-ve-duzenlilestirme"],
+      "exam": "final",
+      "label": "2023 Güz Finali · Soru 10 (10 puan)",
+      "number": "Soru 10",
+      "points": 10,
+      "lang": "en",
+      "image": "exams/crops/2023-final-q10.webp",
+      "imageWidth": 1310,
+      "imageHeight": 113,
+      "imageAlt": "2023 Güz Finali Soru 10: Ridge regresyonda lambda azaltmanın bias ve variance üzerindeki etkisi",
+      "paper": "exams/archive/2023-fall-final.pdf#page=2",
+      "summary": "Ridge regresyonda düzenlileştirme katsayısı λ azaltıldığında bias ve variance nasıl değişir?",
+      "stemHtml": "<p>Ridge düzenlileştirmeli lineer regresyon modeli $\\hat{w} = \\arg\\min_w \\sum_{i=1}^n (y_i - x_i^T w)^2 + \\lambda \\|w\\|_2^2$ veriliyor. $\\lambda$ değerini <strong>azaltmanın</strong> yanlılık (bias) ve varyans (variance) üzerindeki etkisi nedir?</p>",
+      "hints": [
+        "$\\lambda = 0$ olduğunda ceza tamamen kalkar ve model serbest (daha karmaşık) OLS haline döner; $\\lambda \\to \\infty$ iken $w \\to 0$ (çok basit/katı model) olur."
+      ],
+      "solutionHtml": "<p>$\\lambda$ değerini <strong>azaltmak</strong> düzenlileştirmeyi gevşetir ve modelin ağırlıklarına daha fazla serbestlik (daha yüksek model karmaşıklığı) tanır:</p><ul><li><strong>Bias (yanlılık) azalır:</strong> Model eğitim verisine daha yakından uyum sağlayabilir; yapısal kısıt zayıflar.</li><li><strong>Variance (varyans) artar:</strong> Ağırlıklar eğitim kümesindeki gürültüye ve örneklem değişimlerine daha duyarlı hale gelir (overfitting riski yükselir).</li></ul>",
+      "ref": "2023 Güz Finali · Soru 10 (s. 2)",
+      "sources": ["final-2023"]
+    },
+    {
+      "id": "2023-final-q11",
+      "type": "open",
+      "group": "2023-final",
+      "topics": ["bias-variance-ve-capraz-dogrulama"],
+      "exam": "final",
+      "label": "2023 Güz Finali · Soru 11 (15 puan)",
+      "number": "Soru 11",
+      "points": 15,
+      "lang": "en",
+      "image": "exams/crops/2023-final-q11.webp",
+      "imageWidth": 1310,
+      "imageHeight": 160,
+      "imageAlt": "2023 Güz Finali Soru 11: 200 örnekle 4-Fold Cross-Validation için N1, N2, N3",
+      "paper": "exams/archive/2023-fall-final.pdf#page=2",
+      "summary": "200 eğitim örneği üzerinde 4-Fold Cross-Validation için eğitim sayısı N1, eğitim kümesi boyutu N2 ve test kümesi boyutu N3 değerlerini bulma.",
+      "stemHtml": "<p>200 eğitim örneği üzerinde <strong>4-Fold Cross-Validation</strong> hatasını hesaplamak istiyoruz. Modeli $N_1$ kez eğitip hatasını hesaplar, ardından bu hataların ortalamasını alırız. Her bir hatayı hesaplamak için modeli $N_2$ boyutlu veriyle eğitip $N_3$ boyutlu veriyle test ederiz. $N_1$, $N_2$ ve $N_3$ için uygun sayıları bulunuz.</p>",
+      "hints": [
+        "$k$-fold çapraz doğrulamada $N$ örnek eşit boyutlu $k$ katmana (fold) bölünür. Her turda $k-1$ katman eğitim, $1$ katman doğrulama/test için ayrılır."
+      ],
+      "solutionHtml": "<p>$N = 200$ örnek $k = 4$ eşit katmana bölündüğünde her katmanda $200 / 4 = 50$ örnek bulunur:</p><ul><li>$N_1 = 4$: Her katman bir kez doğrulama kümesi olacağı için model <strong>4 kez</strong> eğitilir ve değerlendirilir.</li><li>$N_2 = 150$: Her turda kalan $3$ katman ($3 \\times 50 = 150$ örnek) eğitim için kullanılır.</li><li>$N_3 = 50$: Her turda ayrılan $1$ katman ($50$ örnek) test/doğrulama hatasını ölçmek için kullanılır.</li></ul>",
+      "ref": "2023 Güz Finali · Soru 11 (s. 2)",
+      "sources": ["final-2023"]
+    },
+    {
+      "id": "al-matris-1",
+      "type": "mcq",
+      "group": "alistirma",
+      "topics": ["matris-ve-olasilik"],
+      "exam": "practice",
+      "stem": "HW0 q9.py kodunda tanımlanan $A = \\begin{pmatrix}0&2&4\\\\2&4&2\\\\3&3&1\\end{pmatrix}$ ve $c = (1,1,1)^T$ için $Ac$ vektörü aşağıdakilerden hangisidir?",
+      "options": [
+        "(6, 8, 7)^T",
+        "(5, 9, 7)^T",
+        "(4, 8, 6)^T",
+        "(6, 6, 7)^T"
+      ],
+      "answer": 0,
+      "why": "Bir matrisi tüm bileşenleri 1 olan vektörle çarpmak her satırın toplamını verir: 0+2+4 = 6, 2+4+2 = 8, 3+3+1 = 7.",
+      "ref": "Alıştırma · CSE 445 ders notları ve HW0",
+      "sources": ["alistirma"]
+    },
+    {
+      "id": "al-matris-2",
+      "type": "mcq",
+      "group": "alistirma",
+      "topics": ["matris-ve-olasilik"],
+      "exam": "practice",
+      "stem": "HW0 othere/q10b.py simülasyonunda $B_{ij} \\in \\{-1, +1\\}$ bağımsız ve eşit olasılıklı olmak üzere $Y^{(k)} = \\frac{1}{\\sqrt{k}}\\sum_{j=1}^k B_{ij}$ tanımlanıyor. $k$ değeri 1'den 512'ye çıktıkça $Y^{(k)}$ dağılımı nereye yakınsar?",
+      "options": [
+        "Ortalaması 0, varyansı 1 olan standart normal dağılıma N(0, 1)",
+        "[-1, 1] aralığında tekdüze (uniform) dağılıma",
+        "Ortalaması k, varyansı 1 olan normal dağılıma",
+        "Sıfır noktasında toplanan dejenere dağılıma"
+      ],
+      "answer": 0,
+      "why": "Her Rademacher değişkeninin E[B]=0 ve Var(B)=1'dir. Toplamı √k'ya böldüğümüzde E[Y^(k)]=0 ve Var(Y^(k))=1 sabit kalır; Merkezî Limit Teoremi gereği k büyüdükçe dağılım N(0,1)'e yakınsar.",
+      "ref": "Alıştırma · CSE 445 ders notları ve HW0",
+      "sources": ["alistirma"]
+    },
+    {
+      "id": "al-reg-1",
+      "type": "mcq",
+      "group": "alistirma",
+      "topics": ["lineer-regresyon-ve-duzenlilestirme"],
+      "exam": "practice",
+      "stem": "İki boyutta birim kısıt bölgeleri $r(w) \\le 1$ düşünüldüğünde Lasso ($L_1$) cezasının Ridge ($L_2^2$) cezasına göre ağırlıkları tam sıfır yapmaya (sparsity) daha yatkın olmasının geometrik nedeni nedir?",
+      "options": [
+        "L1 kısıt bölgesinin (eşkenar dörtgen) köşelerinin koordinat eksenleri üzerinde sivri uçlar oluşturması",
+        "L1 kısıt bölgesinin her noktada pürüzsüz ve türevlenebilir olması",
+        "L2 çemberinin hacminin L1 eşkenar dörtgeninden daha küçük olması",
+        "Lasso amaç fonksiyonunun konveks olmaması"
+      ],
+      "answer": 0,
+      "why": "Eş-maliyet (loss) elipsleri genişlediğinde L1 eşkenar dörtgenine büyük olasılıkla eksen üzerindeki sivri köşelerden (w_j = 0) temas eder; L2 çemberinde köşe olmadığından ağırlıklar küçülür ama genelde tam sıfır olmaz.",
+      "ref": "Alıştırma · CSE 445 ders notları ve HW0",
+      "sources": ["alistirma"]
+    },
+    {
+      "id": "al-reg-2",
+      "type": "mcq",
+      "group": "alistirma",
+      "topics": ["lineer-regresyon-ve-duzenlilestirme"],
+      "exam": "practice",
+      "stem": "İki boyutta birim norm topları $B_p = \\{w : \\|w\\|_p \\le 1\\}$ için hangisi doğru kapsama sırasıdır?",
+      "options": [
+        "L_(1/2) ⊂ L_1 ⊂ L_2 ⊂ L_∞",
+        "L_∞ ⊂ L_2 ⊂ L_1 ⊂ L_(1/2)",
+        "L_1 ⊂ L_(1/2) ⊂ L_2 ⊂ L_∞",
+        "L_2 ⊂ L_1 ⊂ L_∞ ⊂ L_(1/2)"
+      ],
+      "answer": 0,
+      "why": "p arttıkça birim top dışa doğru genişler: (0.25, 0.25) noktası L_(1/2) sınırındadır, (0.5, 0.5) L_1 sınırındadır, (0.707, 0.707) L_2 sınırındadır ve (1, 1) L_∞ karesinin köşesidir.",
+      "ref": "Alıştırma · CSE 445 ders notları ve HW0",
+      "sources": ["alistirma"]
+    },
+    {
+      "id": "al-bv-1",
+      "type": "mcq",
+      "group": "alistirma",
+      "topics": ["bias-variance-ve-capraz-dogrulama"],
+      "exam": "practice",
+      "stem": "Ridge regresyonda düzenlileştirme katsayısı λ çok büyük bir değere (λ → ∞) çıkarılırsa modelde ne gözlenir?",
+      "options": [
+        "Ağırlıklar sıfıra yaklaşır; yanlılık (bias) artar, varyans (variance) azalır (underfitting)",
+        "Ağırlıklar büyür; yanlılık azalır, varyans artar (overfitting)",
+        "Hem eğitim hatası hem test hatası sıfıra yaklaşır",
+        "Bias ve variance değişmez, yalnızca eğitim süresi kısalır"
+      ],
+      "answer": 0,
+      "why": "λ → ∞ iken ceza terimi baskın gelir ve w → 0 olur. Aşırı basit bu model veriyi yakalayamadığı için yüksek bias'a, örneklem değişimlerine tepkisiz kaldığı için düşük variance'a sahiptir.",
+      "ref": "Alıştırma · CSE 445 ders notları ve HW0",
+      "sources": ["alistirma"]
+    },
+    {
+      "id": "al-bv-2",
+      "type": "mcq",
+      "group": "alistirma",
+      "topics": ["bias-variance-ve-capraz-dogrulama"],
+      "exam": "practice",
+      "stem": "500 örnekli bir veri kümesinde 5-Fold Cross-Validation yapıldığında her turda kaç örnekle eğitim, kaç örnekle doğrulama yapılır?",
+      "options": [
+        "400 eğitim, 100 doğrulama (toplam 5 eğitim turu)",
+        "100 eğitim, 400 doğrulama (toplam 5 eğitim turu)",
+        "450 eğitim, 50 doğrulama (toplam 5 eğitim turu)",
+        "500 eğitim, 100 doğrulama (toplam 4 eğitim turu)"
+      ],
+      "answer": 0,
+      "why": "500 örnek 5 eşit katmana bölününce her katmanda 100 örnek olur. Her turda 4 katman (400 örnek) eğitim, 1 katman (100 örnek) doğrulama için ayrılır ve işlem 5 kez tekrarlanır.",
+      "ref": "Alıştırma · CSE 445 ders notları ve HW0",
+      "sources": ["alistirma"]
+    },
+    {
+      "id": "al-log-1",
+      "type": "mcq",
+      "group": "alistirma",
+      "topics": ["lojistik-regresyon"],
+      "exam": "practice",
+      "stem": "İkili lojistik regresyonda $P(Y=+1 \\mid x, w, b) = \\sigma(b + x^T w)$ için $b + x^T w = 0$ doğrusu (hiperdüzlemi) neyi temsil eder?",
+      "options": [
+        "Olasılığın tam 0.5 olduğu karar sınırını (decision boundary)",
+        "Kayıp fonksiyonunun sıfır olduğu noktaları",
+        "Tüm eğitim örneklerinin ağırlık merkezini",
+        "Olasılığın 1'e eşit olduğu bölgeyi"
+      ],
+      "answer": 0,
+      "why": "σ(0) = 1 / (1 + e^0) = 0.5 olduğundan b + x^T w = 0 iki sınıf arasında eşit olasılık veren karar sınırıdır.",
+      "ref": "Alıştırma · CSE 445 ders notları ve HW0",
+      "sources": ["alistirma"]
+    },
+    {
+      "id": "al-log-2",
+      "type": "mcq",
+      "group": "alistirma",
+      "topics": ["lojistik-regresyon"],
+      "exam": "practice",
+      "stem": "2B lojistik regresyon modelinde ($w_0 + w_1 x_1 + w_2 x_2 = 0$) yalnızca $w_1$ parametresi büyük bir Lasso cezasıyla $w_1 = 0$ yapılırsa karar sınırı nasıl bir doğru olur?",
+      "options": [
+        "x1 eksenine paralel (yatay) bir doğru: x2 = -w0 / w2",
+        "x2 eksenine paralel (dikey) bir doğru: x1 = -w0 / w1",
+        "Mutlaka orijinden (0, 0) geçen eğimli bir doğru",
+        "Çember biçiminde doğrusal olmayan bir sınır"
+      ],
+      "answer": 0,
+      "why": "w₁ = 0 olduğunda denklem w₀ + w₂ x₂ = 0 ⇒ x₂ = -w₀/w₂ olur; x₁'den bağımsız olduğu için yatay bir doğru verir.",
+      "ref": "Alıştırma · CSE 445 ders notları ve HW0",
+      "sources": ["alistirma"]
+    },
+    {
+      "id": "al-gd-1",
+      "type": "mcq",
+      "group": "alistirma",
+      "topics": ["gradyan-inisi-ve-optimizasyon"],
+      "exam": "practice",
+      "stem": "$f(w) = (w - 2)^2$ fonksiyonunu $w^{(0)} = 0$ başlangıcı ve $\\eta = 0.25$ adım büyüklüğüyle minimize ederken ilk gradyan inişi adımı $w^{(1)}$ ne olur?",
+      "options": [
+        "1.0",
+        "0.5",
+        "-1.0",
+        "2.0"
+      ],
+      "answer": 0,
+      "why": "f'(w) = 2(w - 2) olduğundan f'(0) = -4'tür. Güncelleme kuralı w^(1) = w^(0) - η f'(w^(0)) = 0 - 0.25 × (-4) = 1.0 verir.",
+      "ref": "Alıştırma · CSE 445 ders notları ve HW0",
+      "sources": ["alistirma"]
+    },
+    {
+      "id": "al-gd-2",
+      "type": "mcq",
+      "group": "alistirma",
+      "topics": ["gradyan-inisi-ve-optimizasyon"],
+      "exam": "practice",
+      "stem": "Gradyan inişinde adım büyüklüğü $\\eta$ gereğinden çok küçük seçilirse aşağıdakilerden hangisi gerçekleşir?",
+      "options": [
+        "Kayıp azalır fakat minimuma yakınsama çok yavaş olur ve çok fazla iterasyon gerekir",
+        "Algoritma her adımda minimumu aşarak sonsuza ıraksar",
+        "Gradyan vektörünün yönü tersine döner",
+        "Konveks bir fonksiyonda hiçbir adım atılamaz"
+      ],
+      "answer": 0,
+      "why": "Çok küçük η kararlı bir düşüş sağlar ancak adımlar çok kısa olduğundan yakınsama için gereken iterasyon sayısı ciddi biçimde artar.",
+      "ref": "Alıştırma · CSE 445 ders notları ve HW0",
+      "sources": ["alistirma"]
+    },
+    {
+      "id": "al-nn-1",
+      "type": "mcq",
+      "group": "alistirma",
+      "topics": ["sinir-aglari-ve-backpropagation"],
+      "exam": "practice",
+      "stem": "Sigmoid aktivasyon fonksiyonu $\\sigma(z) = \\frac{1}{1+e^{-z}}$ için türev $\\sigma'(z)$ aşağıdakilerden hangisine eşittir?",
+      "options": [
+        "σ(z) (1 - σ(z))",
+        "1 - σ(z)²",
+        "σ(z)²",
+        "1 / (1 + e^z)"
+      ],
+      "answer": 0,
+      "why": "Sigmoid'in türevi σ'(z) = σ(z)(1 - σ(z))'dir; z = 0 noktasında en büyük değeri 0.25'i alır, |z| büyüdükçe 0'a yaklaşır (vanishing gradient).",
+      "ref": "Alıştırma · CSE 445 ders notları ve HW0",
+      "sources": ["alistirma"]
+    },
+    {
+      "id": "al-nn-2",
+      "type": "mcq",
+      "group": "alistirma",
+      "topics": ["sinir-aglari-ve-backpropagation"],
+      "exam": "practice",
+      "stem": "Geri yayılım (backpropagation) algoritmasının tüm ağırlıkların türevini ileri geçişle aynı asimptotik karmaşıklıkta hesaplayabilmesinin temel nedeni nedir?",
+      "options": [
+        "İleri geçişte hesaplanan ara aktivasyonları saklayıp zincir kuralını çıktıdan girdiye doğru tekrar kullanması",
+        "Gizli katman ağırlıklarını güncellemeyi atlaması",
+        "Her ağırlık için ileri geçişi baştan ayrı ayrı çalıştırması",
+        "Yalnızca doğrusal aktivasyon fonksiyonlarıyla çalışması"
+      ],
+      "answer": 0,
+      "why": "Her parametre için ileri geçişi baştan çalıştırmak O(P · forward) maliyetli olurdu; backpropagation ara değerleri önbelleğe alıp üst akış gradyanlarını paylaşarak tüm türevleri tek bir geri taramada O(forward) zamanda bulur.",
+      "ref": "Alıştırma · CSE 445 ders notları ve HW0",
+      "sources": ["alistirma"]
+    }
+  ]
+}

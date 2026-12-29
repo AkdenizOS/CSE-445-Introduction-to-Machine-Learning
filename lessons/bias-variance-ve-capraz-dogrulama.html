@@ -1,0 +1,158 @@
+<style>
+.cv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+.cv-fold { padding: 12px 8px; border-radius: var(--radius-md); border: 1.5px solid var(--stone-300); text-align: center; font-size: .9rem; }
+.cv-fold--train { background: var(--blue-100); border-color: var(--blue-500); color: var(--blue-900); }
+.cv-fold--val { background: var(--orange-100); border-color: var(--orange-600); color: var(--orange-700); font-weight: 700; }
+.cv-meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; font-size: .92rem; }
+.cv-meta span { padding: 4px 10px; border-radius: var(--radius-md); background: var(--stone-050); border: 1px solid var(--stone-200); color: var(--ink-800); }
+</style>
+
+<header class="lesson-head">
+  <div class="lesson-head__meta">
+    <span class="chip chip--vize">Temel · Final Q4, Q10, Q11</span>
+    <span class="src">Kaynak: <a href="https://github.com/AkdenizOS/CSE-445-Introduction-to-Machine-Learning/blob/main/exams/archive/2023-fall-final.pdf" target="_blank" rel="noopener noreferrer">2023 Güz Finali (PDF) ↗</a></span>
+  </div>
+  <h1>Genelleme, bias–variance ve çapraz doğrulama</h1>
+  <p class="lead">Eğitim hatası neden aldatıcıdır, $\lambda$ azalınca bias ve variance nasıl oynar, 200 örnekle 4-fold cross-validation kaç kez çalışır?</p>
+</header>
+
+<article class="lesson">
+
+<section class="lsec" id="egitim-vs-gercek" data-min="5">
+<h2>Eğitim hatası gerçek hatanın iyi bir tahmini midir?</h2>
+<p>Bir makine öğrenmesi modelinin asıl amacı elindeki eğitim örneklerini ezberlemek değil, daha önce hiç görmediği yeni örneklerde düşük hata yapmaktır (<strong>genelleme — generalization</strong>). Gerçek hata (<em>true error</em>), veri dağılımı üzerindeki beklenen hatadır; ancak dağılım bilinmediğinden bunu yalnızca sonlu örnekle tahmin edebiliriz.</p>
+
+<div class="box box--trap">
+  <span class="box__label">Tuzak · Eğitim hatası iyimser (optimistically biased) bir tahmindir</span>
+  <p>Model parametreleri zaten eğitim hatasını en küçük yapacak şekilde seçildiği için, aynı küme üzerinde ölçülen hata gerçek hatayı sistematik olarak <strong>olduğundan düşük</strong> gösterir. Örneğin çok yüksek dereceli bir polinom her eğitim noktasından tam geçip eğitim hatasını $0$ yapabilir, fakat yeni noktalarda (test kümesinde) felaket sonuç verir (<strong>overfitting</strong>).</p>
+</div>
+
+<p>Bu ilke 2023 Güz Finali Soru 4'te doğrudan Doğru/Yanlış olarak sorulmuştur: <em>"The training error of a function on the training set provides a good estimate of the true error of that function"</em> → <strong>Yanlış (False)</strong>.</p>
+
+<div class="quiz" id="bv-q1">
+  <p class="quiz__q">Bir modelin eğitim hatası %0.5, ayrı tutulan test kümesindeki hatası ise %24 çıkıyor. Bu tablo neye işaret eder?</p>
+  <button class="quiz__opt">Underfitting (model fazla basit)<span class="why">Underfitting durumunda hem eğitim hem test hatası yüksek olur.</span></button>
+  <button class="quiz__opt" data-correct>Overfitting (model eğitim verisini ezberlemiş, genelleme zayıf)<span class="why">Doğru! Çok düşük eğitim hatası ile yüksek test hatası arasındaki büyük uçurum overfitting belirtisidir.</span></button>
+  <button class="quiz__opt">Eğitim hatası gerçek hatanın yansız bir tahminidir<span class="why">Aksine, bu örnek eğitim hatasının gerçek hatayı ne kadar iyimser tahmin edebildiğini gösterir.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="bias-variance" data-min="7">
+<h2>Bias–variance dengesi ve $\lambda$'nın etkisi</h2>
+<p>Karesel kayıp altında beklenen test hatası üç terime ayrılır:</p>
+<p>$$\mathbb{E}\bigl[(y - \hat{f}(x))^2\bigr] = \underbrace{\operatorname{Bias}(\hat{f}(x))^2}_{\text{yapısal eksiklik}} + \underbrace{\operatorname{Var}(\hat{f}(x))}_{\text{örnekleme duyarlılık}} + \underbrace{\sigma^2}_{\text{indirgenemez gürültü}}$$</p>
+<ul>
+  <li><strong>Yanlılık (Bias):</strong> Modelin ortalama tahmininin gerçek fonksiyondan sistematik sapmasıdır. Fazla kısıtlı/basit modellerde yüksektir (<em>underfitting</em>).</li>
+  <li><strong>Varyans (Variance):</strong> Farklı bir eğitim kümesi çekildiğinde modelin tahminlerinin ne kadar savrulduğudur. Fazla esnek/karmaşık modellerde yüksektir (<em>overfitting</em>).</li>
+</ul>
+
+<div class="box box--rule">
+  <span class="box__label">Kural · Ridge'de $\lambda$ değişimi</span>
+  <p>$\hat{w} = \arg\min_w \sum_{i=1}^n (y_i - x_i^T w)^2 + \lambda \|w\|_2^2$ modelinde:</p>
+  <ul>
+    <li>$\lambda$ <strong>azaltılırsa</strong> (ceza gevşer, model esnekleşir): <strong>Bias azalır, Variance artar.</strong></li>
+    <li>$\lambda$ <strong>artırılırsa</strong> (ceza sıkılaşır, $w \to 0$): <strong>Bias artar, Variance azalır.</strong></li>
+  </ul>
+</div>
+
+<div data-exam-ref="2023-final-q10"></div>
+
+<div class="quiz" id="bv-q2">
+  <p class="quiz__q">Ridge regresyonda $\lambda$'yı $0.01$'den $100$'e çıkardığımızda ne bekleriz?</p>
+  <button class="quiz__opt" data-correct>Bias artar, variance azalır<span class="why">Doğru! Daha güçlü ceza ağırlıkları sıfıra yaklaştırır; model katılaşır (bias ↑), gürültüye daha az savrulur (variance ↓).</span></button>
+  <button class="quiz__opt">Bias azalır, variance artar<span class="why">Bu durum $\lambda$ artırıldığında değil, azaltıldığında olur.</span></button>
+  <button class="quiz__opt">İndirgenemez gürültü $\sigma^2$ sıfıra iner<span class="why">$\sigma^2$ verinin kendi gürültüsüdür; hiçbir model veya $\lambda$ seçimi bunu sıfırlayamaz.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="kfold-cv" data-min="8">
+<h2>$k$-Fold çapraz doğrulama ($k$-Fold Cross-Validation)</h2>
+<p>Hiperparametre (örneğin $\lambda$) seçerken test kümesine bakmak yasaktır; aksi halde test kümesine aşırı uymuş oluruz. Öte yandan veriyi tek bir eğitim/doğrulama ayrımına bölmek küçük veri setlerinde yüksek varyanslı bir ölçüm verir. <strong>$k$-Fold Cross-Validation</strong> bunu çözer:</p>
+
+<div class="box box--rule">
+  <span class="box__label">Kural · $N$ örnek ve $k$ katman (fold) sayıları</span>
+  <ol>
+    <li>$N$ eğitim örneği eşit boyutlu $k$ parçaya bölünür (her parçada $N/k$ örnek).</li>
+    <li>Model toplam <strong>$N_1 = k$ kez</strong> eğitilir ve değerlendirilir.</li>
+    <li>Her turda $k-1$ parça (<strong>$N_2 = \frac{k-1}{k}N$</strong> örnek) eğitim için, kalan $1$ parça (<strong>$N_3 = \frac{1}{k}N$</strong> örnek) doğrulama/test için kullanılır.</li>
+    <li>Çapraz doğrulama hatası, bu $k$ doğrulama hatasının aritmetik ortalamasıdır: $\text{CV}_k = \frac{1}{k}\sum_{m=1}^k E_m$.</li>
+  </ol>
+</div>
+
+<p>Aşağıdaki simülatör 2023 Finali Soru 11'deki $N = 200$ örnek ve $k = 4$ düzenini adım adım çalıştırır:</p>
+
+<div id="cv-lab"></div>
+
+<div data-exam-ref="2023-final-q11"></div>
+
+<div class="quiz" id="bv-q3">
+  <p class="quiz__q">Leave-One-Out Cross-Validation (LOOCV), $N$ örnekli veri kümesinde $k$-fold CV'nin hangi özel halidir?</p>
+  <button class="quiz__opt">$k = 1$<span class="why">$k = 1$ olursa doğrulama için ayrı parça kalmaz.</span></button>
+  <button class="quiz__opt">$k = 2$<span class="why">$k = 2$ veriyi yarı yarıya böler, tek örnek ayırmaz.</span></button>
+  <button class="quiz__opt" data-correct>$k = N$ (her turda $N-1$ eğitim, $1$ test örneği)<span class="why">Doğru! Her turda yalnızca 1 örnek dışarıda bırakılır ve model toplam $N$ kez eğitilir.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="ozet-cv" data-min="4">
+<h2>Model seçimi iş akışı</h2>
+<p>Doğru makine öğrenmesi iş akışında önce veri <strong>eğitim + test</strong> olarak ikiye ayrılır; test kümesi kasaya kilitlenir. Hiperparametreler ($\lambda$, öğrenme oranı, polinom derecesi) yalnızca eğitim kümesi üzerinde $k$-fold CV ile seçilir. En iyi hiperparametre bulununca model tüm eğitim kümesiyle yeniden eğitilir ve en sonda tek bir kez test kümesiyle raporlanır. Sıradaki derste aynı düzenlileştirme fikrini <a href="lojistik-regresyon.html">lojistik regresyon</a> sınıflandırmasına taşıyoruz.</p>
+</section>
+
+</article>
+
+<script>
+(function () {
+  if (!window.Lab) return;
+  const N = 200, k = 4, foldSize = N / k;
+  const foldErrors = [0.14, 0.10, 0.16, 0.12];
+  const frames = [];
+  for (let m = 0; m < k; m++) {
+    const done = foldErrors.slice(0, m + 1);
+    const partialAvg = done.reduce((a, b) => a + b, 0) / done.length;
+    frames.push({
+      step: m + 1,
+      valIdx: m,
+      err: foldErrors[m],
+      done,
+      avg: partialAvg,
+      doneAll: false,
+      caption: `<strong>Tur ${m + 1} / ${k}:</strong> Katman ${m + 1} (${foldSize} örnek) doğrulama için ayrıldı; kalan 3 katman (${N - foldSize} örnek) ile model eğitildi. Bu turun doğrulama hatası $E_${m + 1} = ${foldErrors[m].toFixed(2)}$.`
+    });
+  }
+  const finalAvg = foldErrors.reduce((a, b) => a + b, 0) / k;
+  frames.push({
+    step: k,
+    valIdx: -1,
+    err: null,
+    done: foldErrors,
+    avg: finalAvg,
+    doneAll: true,
+    caption: `<strong>Sonuç ($N_1 = ${k}, N_2 = ${N - foldSize}, N_3 = ${foldSize}$):</strong> 4 katman hatasının ortalaması $\\text{CV}_4 = (${foldErrors.map((e) => e.toFixed(2)).join(" + ")}) / 4 = ${finalAvg.toFixed(2)}$.`
+  });
+
+  Lab.stepper(document.getElementById("cv-lab"), {
+    title: "4-Fold Cross-Validation · N = 200 eğitim örneği",
+    frames,
+    interval: 1500,
+    render(f, idx, stage) {
+      const folds = Array.from({ length: k }, (_, j) => {
+        const isVal = j === f.valIdx;
+        const start = j * foldSize + 1, end = (j + 1) * foldSize;
+        const tag = f.doneAll ? `E${j + 1} = ${foldErrors[j].toFixed(2)}` : (isVal ? "Doğrulama (50)" : "Eğitim (50)");
+        return `<div class="cv-fold ${isVal ? "cv-fold--val" : "cv-fold--train"}">
+          <div>Katman ${j + 1}</div>
+          <small>#${start}–${end}</small>
+          <div style="margin-top:4px">${tag}</div>
+        </div>`;
+      }).join("");
+      stage.innerHTML = `<div class="cv-meta">
+        <span>Eğitim sayısı $N_1$: <strong>${k}</strong></span>
+        <span>Her turda eğitim $N_2$: <strong>${N - foldSize}</strong></span>
+        <span>Her turda test $N_3$: <strong>${foldSize}</strong></span>
+        <span>Ortalama CV hatası: <strong>${f.avg.toFixed(3)}</strong></span>
+      </div>
+      <div class="cv-grid">${folds}</div>`;
+    }
+  });
+})();
+</script>

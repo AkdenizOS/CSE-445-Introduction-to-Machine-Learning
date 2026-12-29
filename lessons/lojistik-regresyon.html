@@ -1,0 +1,214 @@
+<style>
+.log-svg { display: block; width: 100%; max-width: 500px; height: auto; margin: 10px auto; background: var(--paper); border: 1px solid var(--stone-200); border-radius: var(--radius-md); }
+.log-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; font-size: .9rem; }
+.log-bar span { padding: 4px 10px; border-radius: var(--radius-md); background: var(--stone-050); border: 1px solid var(--stone-200); color: var(--ink-800); }
+</style>
+
+<header class="lesson-head">
+  <div class="lesson-head__meta">
+    <span class="chip chip--final">Final · Q2, Q3, Q9</span>
+    <span class="src">Kaynak: <a href="https://github.com/AkdenizOS/CSE-445-Introduction-to-Machine-Learning/blob/main/exams/archive/2023-fall-final.pdf" target="_blank" rel="noopener noreferrer">2023 Güz Finali (PDF) ↗</a></span>
+  </div>
+  <h1>Lojistik regresyon, sigmoid ve karar sınırları</h1>
+  <p class="lead">İkili sınıflandırmada neden sigmoid şarttır, MNIST 2 vs 7 modelinde yeni örnek nasıl sınıflandırılır, $w_0$ veya $w_2$ sıfırlanınca karar sınırı nereye döner?</p>
+</header>
+
+<article class="lesson">
+
+<section class="lsec" id="olasilik-ve-kural" data-min="6">
+<h2>Sigmoid olasılık modeli ve sınıflandırma kuralı (HW2 · MNIST)</h2>
+<p>İkili sınıflandırmada (örneğin HW2'deki MNIST <code>7</code> vs <code>2</code> görevinde) etiketler $y_i \in \{-1, +1\}$ olarak kodlanır. Lineer skor $z = b + x^T w$ tüm reel sayıları alabildiğinden bunu $(0, 1)$ olasılık aralığına sıkıştırmak için <strong>sigmoid fonksiyonu</strong> kullanılır:</p>
+<p>$$\sigma(z) = \frac{1}{1 + e^{-z}}, \qquad P(Y = y \mid x, w, b) = \sigma\bigl(y(b + x^T w)\bigr) = \frac{1}{1 + \exp\bigl(-y(b + x^T w)\bigr)}$$</p>
+
+<div class="box box--rule">
+  <span class="box__label">Kural · Düzenlileştirilmiş negatif log-olabilirlik (NLL) ve karar kuralı</span>
+  <p>Eğitimde $L_2$-düzenlileştirmeli amaç fonksiyonu minimize edilir:</p>
+  <p>$$J(w, b) = \frac{1}{n}\sum_{i=1}^n \log\Bigl(1 + \exp\bigl(-y_i(b + x_i^T w)\bigr)\Bigr) + \lambda \|w\|_2^2$$</p>
+  <p>Parametreler $(\hat{w}, \hat{b})$ öğrenildikten sonra yeni bir $x$ örneği için karar kuralı:</p>
+  <p>$$\hat{y} = \begin{cases} +1 \text{ (ör. ``7'')}, &amp; \hat{b} + x^T \hat{w} \ge 0 \iff \sigma(\hat{b} + x^T \hat{w}) \ge 0.5, \\ -1 \text{ (ör. ``2'')}, &amp; \hat{b} + x^T \hat{w} &lt; 0 \iff \sigma(\hat{b} + x^T \hat{w}) &lt; 0.5. \end{cases}$$</p>
+</div>
+
+<p>Gradyan inişi boyunca iterasyon sayısı arttıkça hem eğitim hem test $J(w,b)$ eğrisi hızla düşüp yataylaşır; ancak test kaybı eğitim kaybının üzerinde kalır ve düzenlileştirme zayıfsa geç iterasyonlarda hafifçe yükselebilir (overfitting).</p>
+
+<div data-exam-ref="2023-final-q2"></div>
+
+<div class="quiz" id="log-q1">
+  <p class="quiz__q">Eğitilmiş bir lojistik regresyon modeli yeni bir $x$ örneği için $b + x^T w = 0$ hesaplıyor. $P(Y = +1 \mid x)$ olasılığı kaçtır?</p>
+  <button class="quiz__opt">0<span class="why">$\sigma(0) = 1/(1+e^0) = 1/2$, sıfır değil.</span></button>
+  <button class="quiz__opt" data-correct>0.5 (nokta tam karar sınırının üzerindedir)<span class="why">Doğru! $\sigma(0) = 1 / (1 + 1) = 0.5$; bu nedenle $b + x^T w = 0$ hiperdüzlemi karar sınırıdır.</span></button>
+  <button class="quiz__opt">1.0<span class="why">Olasılığın 1'e yaklaşması için $b + x^T w \to +\infty$ gerekir.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="neden-sigmoid" data-min="6">
+<h2>Neden sigmoid? (Lennie ve George eleştirisi · Final Q9)</h2>
+<p>Sınıflandırma öğrenirken akla iki kestirme fikir gelir: (1) Sigmoid'i tamamen atıp doğrudan doğrusal çıktı $y = w^T x + b$ kullanmak; (2) Sigmoid yerine $0$'da sıçrayan basamak/işaret (step/sign) fonksiyonunu koymak. İkisi de kritik biçimde bozulur:</p>
+
+<div class="box box--trap">
+  <span class="box__label">Tuzak · İki bozuk kestirme</span>
+  <ul>
+    <li><strong>Doğrusal çıktı ($w^T x + b$, Lennie):</strong> Çıktı $(-\infty, +\infty)$ aralığındadır, olasılık olarak yorumlanamaz. Karesel kayıpla eğitildiğinde doğru sınıflandırılmış ama sınırdan çok uzak bir nokta bile devasa hata üretip karar sınırını kaydırır (aykırı değerlere aşırı duyarlılık).</li>
+    <li><strong>Basamak / işaret fonksiyonu (George):</strong> $z = 0$ noktasında süreksizdir (türev yok), diğer her yerde sabittir (türev <strong>sıfır</strong>). Gradyan inişi $w \leftarrow w - \eta \nabla J(w)$ türevle hareket ettiği için tüm ağırlık güncellemeleri sıfırda takılı kalır!</li>
+  </ul>
+</div>
+
+<div class="box box--intuition">
+  <span class="box__label">Sezgi · Sigmoid basamağın pürüzsüz halidir</span>
+  <p>Sigmoid her yerde türevlenebilir ve türevi kapalı formda çok temizdir: $\sigma'(z) = \sigma(z)(1 - \sigma(z)) &gt; 0$. Böylece hem $(0,1)$ aralığında kalibre olasılık verir hem de gradyan inişine her noktada anlamlı bir yön gösterir.</p>
+</div>
+
+<div data-exam-ref="2023-final-q9"></div>
+
+<div class="quiz" id="log-q2">
+  <p class="quiz__q">Basamak (step) fonksiyonu neden gradyan inişiyle eğitim için uygun değildir?</p>
+  <button class="quiz__opt">Çıktıları 0 ve 1 arasında olmadığı için<span class="why">Basamak fonksiyonu zaten 0 ve 1 üretir; sorun çıktı aralığı değil türevdir.</span></button>
+  <button class="quiz__opt" data-correct>Sıçrama noktasında türevlenemez ve geri kalan her yerde türevi 0 olduğu için<span class="why">Doğru! Sıfır gradyan, ağırlıkların güncellenmesini durdurur.</span></button>
+  <button class="quiz__opt">Hesaplanması üstel fonksiyondan daha yavaş olduğu için<span class="why">Basamak fonksiyonu tek bir karşılaştırma olduğundan sigmoid'den bile hızlıdır; sorun optimizasyondur.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="karar-siniri-ceza" data-min="10">
+<h2>Ağırlıkları tek tek sıfırlamak karar sınırını nasıl büker? (Final Q3)</h2>
+<p>İki özellikli bir modelde karar sınırı $w_0 + w_1 x_1 + w_2 x_2 = 0$ doğrusudur. Her parametrenin geometrik rolü çok nettir:</p>
+<ul>
+  <li><strong>$w_0$ (bias / kesim):</strong> Doğrunun orijinden ne kadar kaydırıldığını belirler. $w_0 = 0$ yapılırsa doğru <strong>mutlaka orijinden $(0,0)$ geçmek zorundadır</strong>: $w_1 x_1 + w_2 x_2 = 0$.</li>
+  <li><strong>$w_2$ ($x_2$ katsayısı):</strong> $w_2 = 0$ yapılırsa denklem $w_0 + w_1 x_1 = 0 \implies x_1 = -w_0/w_1$ olur; yani $x_2$'den tamamen bağımsız <strong>dikey bir doğru</strong> oluşur.</li>
+  <li><strong>$w_1$ ($x_1$ katsayısı):</strong> $w_1 = 0$ yapılırsa $x_2 = -w_0/w_2$ biçiminde <strong>yatay bir doğru</strong> oluşur.</li>
+</ul>
+
+<p>Aşağıdaki laboratuvar, 2023 Güz Finali Soru 3'teki tam 13 noktalı $(x_1, x_2)$ ızgarasını kullanarak her üç durumdaki karar sınırını ve nokta bazlı doğruluk oranını gerçek JS hesabıyla gösterir:</p>
+
+<div id="boundary-lab"></div>
+
+<div data-exam-ref="2023-final-q3"></div>
+
+<div class="quiz" id="log-q3">
+  <p class="quiz__q">Lojistik regresyon uygularken standart olarak neden $w_0$ (bias) terimine düzenlileştirme cezası uygulanmaz?</p>
+  <button class="quiz__opt" data-correct>$w_0$'ı sıfıra bastırmak karar sınırını zorla orijinden geçmeye zorlar ve gereksiz yanlılık (bias) yaratır<span class="why">Doğru! Final Q3(b)'de gördüğümüz gibi $w_0 = 0$ zorlaması sınıflar doğrusal ayrılabilir olsa bile hatalı sınıflandırmaya yol açabilir.</span></button>
+  <button class="quiz__opt">$w_0$'ın türevi alınamadığı için<span class="why">$w_0$ gayet pürüzsüz biçimde türevlenebilir.</span></button>
+  <button class="quiz__opt">$w_0$ yalnızca regresyonda vardır, sınıflandırmada yoktur<span class="why">Karar sınırının kaydırılması için sınıflandırmada da $w_0$ (veya $b$) kritik öneme sahiptir.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="ozet-log" data-min="4">
+<h2>Optimizasyona geçiş</h2>
+<p>Lineer regresyonda kapalı form çözüm vardı; ancak lojistik regresyonda $J(w,b)$'nin türevini sıfıra eşitleyince kapalı bir denklem çıkmaz. Bu nedenle parametreleri iteratif olarak bulan <a href="gradyan-inisi-ve-optimizasyon.html">gradyan inişi (gradient descent)</a> algoritmasına geçiyoruz.</p>
+</section>
+
+</article>
+
+<script>
+(function () {
+  if (!window.Lab) return;
+  // Exact 13-point layout matching 2023 Fall Final Exam Q3 grid (8x8)
+  const pts = [
+    { x: 1.2, y: 5.7, c: 1 },
+    { x: 2.2, y: 5.7, c: 1 },
+    { x: 3.1, y: 6.3, c: 1 },
+    { x: 3.1, y: 5.3, c: 1 },
+    { x: 2.2, y: 4.3, c: 1 },
+    { x: 2.1, y: 0.7, c: 1 }, // bottom-left '+'
+    { x: 4.6, y: 4.3, c: -1 }, // upper 'o'
+    { x: 4.7, y: 2.5, c: -1 },
+    { x: 5.5, y: 2.1, c: -1 },
+    { x: 6.4, y: 2.5, c: -1 },
+    { x: 4.6, y: 1.3, c: -1 },
+    { x: 5.5, y: 1.3, c: -1 },
+    { x: 6.5, y: 1.4, c: -1 }
+  ];
+
+  // Three models matching Q3 (a), (b), (c): score = w0 + w1*x1 + w2*x2, '+' if score >= 0
+  const modes = [
+    {
+      title: "(a) Optimal Lasso modeli",
+      w: [3.8, -1.0, 0.05],
+      note: "Tüm <code>+</code> noktaları solda ($x_1 \\le 3.1$), tüm <code>o</code> noktaları sağda ($x_1 \\ge 4.6$). Serbest karar sınırı 13/13 örneği sıfır hatayla ayırır."
+    },
+    {
+      title: "(b) Yalnızca w₀ → 0 (çok büyük λ|w₀|)",
+      w: [0, -0.85, 1.0],
+      note: "$w_0 = 0$ olunca sınır $w_1 x_1 + w_2 x_2 = 0$ <strong>orijinden $(0,0)$ geçmek zorundadır</strong>. Üst-soldaki beş <code>+</code> ayrılır, ancak alttaki $(2.1, 0.7)$ <code>+</code> noktası yanlış tarafta kalır (12/13)."
+    },
+    {
+      title: "(c) Yalnızca w₂ → 0 (çok büyük λ|w₂|)",
+      w: [3.85, -1.0, 0],
+      note: "$w_2 = 0$ olunca $x_2$ denklemden düşer: $x_1 = -w_0/w_1 = 3.85$ <strong>tam dikey doğru</strong>. Bu veride dikey doğru tüm 13/13 noktayı yine hatasız ayırır!"
+    }
+  ];
+
+  const W = 440, H = 310, padL = 44, padR = 24, padT = 18, padB = 38;
+  const maxX = 8, maxY = 8;
+  const sx = (x) => padL + (x / maxX) * (W - padL - padR);
+  const sy = (y) => padT + (1 - y / maxY) * (H - padT - padB);
+
+  function boundarySegment([w0, w1, w2]) {
+    // Clip line w0 + w1*x + w2*y = 0 to [0,8]x[0,8]
+    const hits = [];
+    const add = (x, y) => {
+      if (x >= -1e-6 && x <= maxX + 1e-6 && y >= -1e-6 && y <= maxY + 1e-6) {
+        if (!hits.some((h) => Math.hypot(h[0] - x, h[1] - y) < 1e-3)) hits.push([x, y]);
+      }
+    };
+    if (Math.abs(w2) > 1e-6) {
+      add(0, -w0 / w2);
+      add(maxX, -(w0 + w1 * maxX) / w2);
+    }
+    if (Math.abs(w1) > 1e-6) {
+      add(-w0 / w1, 0);
+      add(-(w0 + w2 * maxY) / w1, maxY);
+    }
+    return hits.slice(0, 2);
+  }
+
+  const frames = modes.map((m) => {
+    let ok = 0;
+    const evals = pts.map((p) => {
+      const s = m.w[0] + m.w[1] * p.x + m.w[2] * p.y;
+      const pred = s >= 0 ? 1 : -1;
+      const good = pred === p.c;
+      if (good) ok++;
+      return { ...p, good };
+    });
+    return { ...m, ok, evals, seg: boundarySegment(m.w), caption: `<strong>${m.title}:</strong> ${m.note}` };
+  });
+
+  Lab.stepper(document.getElementById("boundary-lab"), {
+    title: "2023 Finali Q3 · Karar sınırı simülatörü",
+    frames,
+    interval: 2200,
+    render(f, idx, stage) {
+      let grid = "";
+      for (let i = 0; i <= 8; i++) {
+        grid += `<line x1="${sx(i)}" y1="${padT}" x2="${sx(i)}" y2="${H - padB}" stroke="var(--stone-200)" stroke-width="1"/>`;
+        grid += `<line x1="${padL}" y1="${sy(i)}" x2="${W - padR}" y2="${sy(i)}" stroke="var(--stone-200)" stroke-width="1"/>`;
+      }
+      const line = f.seg.length === 2
+        ? `<line x1="${sx(f.seg[0][0]).toFixed(1)}" y1="${sy(f.seg[0][1]).toFixed(1)}" x2="${sx(f.seg[1][0]).toFixed(1)}" y2="${sy(f.seg[1][1]).toFixed(1)}" stroke="var(--orange-600)" stroke-width="2.8"/>`
+        : "";
+      const marks = f.evals.map((p) => {
+        const cx = sx(p.x).toFixed(1), cy = sy(p.y).toFixed(1);
+        const col = p.good ? (p.c === 1 ? "var(--blue-700)" : "var(--ink-800)") : "var(--bad)";
+        const ring = p.good ? "" : `<circle cx="${cx}" cy="${cy}" r="11" fill="var(--bad-bg)" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+        if (p.c === 1) {
+          return `${ring}<g stroke="${col}" stroke-width="2.2"><line x1="${cx - 5}" y1="${cy}" x2="${+cx + 5}" y2="${cy}"/><line x1="${cx}" y1="${cy - 5}" x2="${cx}" y2="${+cy + 5}"/></g>`;
+        }
+        return `${ring}<circle cx="${cx}" cy="${cy}" r="5" fill="none" stroke="${col}" stroke-width="2.2"/>`;
+      }).join("");
+      stage.innerHTML = `<div class="log-bar">
+        <span>Ağırlıklar: <strong>w₀=${f.w[0]}, w₁=${f.w[1]}, w₂=${f.w[2]}</strong></span>
+        <span>Doğru sınıflanan: <strong>${f.ok} / ${pts.length}</strong></span>
+      </div>
+      <svg class="log-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${f.title}">
+        ${grid}
+        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--ink-700)" stroke-width="1.6"/>
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="var(--ink-700)" stroke-width="1.6"/>
+        <text x="${W - padR - 4}" y="${H - 12}" text-anchor="end" font-size="12" fill="var(--ink-700)">x₁</text>
+        <text x="${padL - 10}" y="${padT + 10}" text-anchor="end" font-size="12" fill="var(--ink-700)">x₂</text>
+        <text x="${padL - 8}" y="${H - padB + 14}" text-anchor="end" font-size="10" fill="var(--ink-500)">(0,0)</text>
+        ${line}
+        ${marks}
+      </svg>`;
+    }
+  });
+})();
+</script>

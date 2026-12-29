@@ -1,0 +1,193 @@
+<style>
+.nn-svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 10px auto; background: var(--paper); border: 1px solid var(--stone-200); border-radius: var(--radius-md); }
+.nn-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; font-size: .9rem; }
+.nn-pills span { padding: 4px 10px; border-radius: var(--radius-md); background: var(--stone-050); border: 1px solid var(--stone-200); color: var(--ink-800); }
+</style>
+
+<header class="lesson-head">
+  <div class="lesson-head__meta">
+    <span class="chip chip--final">Final · Q6, Q7</span>
+    <span class="src">Kaynak: <a href="https://github.com/AkdenizOS/CSE-445-Introduction-to-Machine-Learning/blob/main/exams/archive/2023-fall-final.pdf" target="_blank" rel="noopener noreferrer">2023 Güz Finali (PDF) ↗</a></span>
+  </div>
+  <h1>Sinir ağları, aktivasyon ve backpropagation</h1>
+  <p class="lead">Gizli katmanda doğrusal olmayan aktivasyon neden zorunludur ve geri yayılım neden ileri geçişten katbekat yavaş değildir?</p>
+</header>
+
+<article class="lesson">
+
+<section class="lsec" id="aktivasyon-neden" data-min="5">
+<h2>Gizli katmanlarda doğrusal olmayan aktivasyon (Final · Q6)</h2>
+<p>Lojistik regresyon tek bir doğrusal hiperdüzlem öğrenir. XOR veya iç içe çemberler gibi doğrusal olarak ayrılamayan (non-linearly separable) verileri ayırmak için ara (gizli — <em>hidden</em>) katmanlar ekleriz. Peki gizli katmanda doğrusal olmayan bir <strong>aktivasyon fonksiyonu</strong> ($\sigma$, $\tanh$, $\text{ReLU}(z) = \max(0, z)$) koymazsak ne olur?</p>
+
+<div class="box box--rule">
+  <span class="box__label">Kural · Doğrusal bileşim yine doğrusaldır</span>
+  <p>İki katman da aktivasyonsuz (doğrusal) olsaydı:</p>
+  <p>$$h = W_1 x, \qquad \hat{y} = W_2 h = W_2 (W_1 x) = (W_2 W_1) x = W_{\text{tek}} x$$</p>
+  <p>Kaç katman eklersen ekle, doğrusal dönüşümlerin bileşimi yine <strong>tek bir doğrusal model</strong> verir. Ağa doğrusal olmayan karar sınırları öğrenme gücü kazandıran şey gizli katmanlardaki doğrusal olmayan aktivasyon fonksiyonlarıdır.</p>
+</div>
+
+<p>Bu temel gerçek 2023 Güz Finali Soru 6'da doğrudan test edilmiştir: <em>"We use non-linear activation functions in a neural network's hidden layers so that the network learns non-linear decision boundaries"</em> → <strong>Doğru (True)</strong>.</p>
+
+<div class="quiz" id="nn-q1">
+  <p class="quiz__q">10 gizli katmanlı bir yapay sinir ağının tüm gizli katmanlarında aktivasyon olarak $g(z) = 3z$ fonksiyonu kullanılıyor. Bu ağ hangi karar sınırlarını öğrenebilir?</p>
+  <button class="quiz__opt" data-correct>Yalnızca doğrusal (hiperdüzlem) karar sınırlarını<span class="why">Doğru! $g(z) = 3z$ doğrusaldır; 10 katman üst üste gelse bile tüm ağ tek bir doğrusal dönüşüme çöker.</span></button>
+  <button class="quiz__opt">10. dereceden polinom karar sınırlarını<span class="why">Doğrusal fonksiyonların bileşimi dereceyi artırmaz, yine 1. dereceden kalır.</span></button>
+  <button class="quiz__opt">Herhangi bir sürekli fonksiyonu (Universal Approximation)<span class="why">Evrensel yaklaşıklık teoremi aktivasyonun doğrusal <em>olmamasını</em> şart koşar.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="backprop-adim" data-min="8">
+<h2>İleri geçiş (Forward) ve geri yayılım (Backpropagation)</h2>
+<p>Bir ağda kayıp $L$'nin tüm ağırlıklara göre türevini bulmak için <strong>zincir kuralı (chain rule)</strong> iki geçişte uygulanır:</p>
+<ol>
+  <li><strong>İleri geçiş (Forward pass):</strong> Girdi $x$'ten başlayıp ara değerler $z_1, h, \hat{y}$ ve kayıp $L$ hesaplanır; bu ara değerler bellekte <strong>önbelleklenir (cache)</strong>.</li>
+  <li><strong>Geri geçiş (Backward pass):</strong> Kayıp $L$'den geriye doğru yerel türevler üst akış gradyanıyla çarpılarak $\frac{\partial L}{\partial w_2}$ ve $\frac{\partial L}{\partial w_1}$ bulunur.</li>
+</ol>
+
+<p>Aşağıdaki etkileşimli hesaplama grafında $x = 2$, hedef $y = 1$, başlangıç ağırlıkları $w_1 = 0.5$, $w_2 = 1.0$, sigmoid gizli nöronu $h = \sigma(w_1 x)$ ve karesel kayıp $L = \frac{1}{2}(\hat{y} - y)^2$ için tüm sayıları adım adım izle:</p>
+
+<div id="bp-lab"></div>
+
+<div class="quiz" id="nn-q2">
+  <p class="quiz__q">Yukarıdaki $x \xrightarrow{w_1} z_1 \xrightarrow{\sigma} h \xrightarrow{w_2} \hat{y} \to L$ zincirinde $\frac{\partial L}{\partial w_1}$ türevi zincir kuralıyla nasıl yazılır?</p>
+  <button class="quiz__opt" data-correct>$\frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial h} \cdot \frac{\partial h}{\partial z_1} \cdot \frac{\partial z_1}{\partial w_1}$<span class="why">Doğru! Geri yayılım çıktıdan $w_1$'e kadar her düğümün yerel türevini sırayla çarpar.</span></button>
+  <button class="quiz__opt">$\frac{\partial L}{\partial \hat{y}} + \frac{\partial h}{\partial z_1} + \frac{\partial z_1}{\partial w_1}$<span class="why">Zincir kuralında yerel türevler toplanmaz, çarpılır.</span></button>
+  <button class="quiz__opt">Yalnızca $\frac{\partial z_1}{\partial w_1} = x$<span class="why">$x$ yalnızca son yerel türevdir; kaybın $z_1$'e duyarlılığıyla çarpılması gerekir.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="karmasiklik" data-min="6">
+<h2>Geri yayılımın zaman karmaşıklığı (Final · Q7)</h2>
+<p>Sık yapılan bir yanılgı, çok sayıda ağırlığın türevini almanın ileri geçişten katbekat (ör. $P$ kat) yavaş olacağını sanmaktır. Eğer her $w_j$ için ileri geçişi baştan çalıştırsaydık (sonlu farklar gibi) maliyet gerçekten $O(P \cdot T_{\text{forward}})$ olurdu.</p>
+
+<div class="box box--intuition">
+  <span class="box__label">Sezgi · Dinamik programlama = tek bir ters geçiş</span>
+  <p>Backpropagation, ileri geçişte hesaplanan $z_1, h, \dots$ ara değerlerini saklar ve üst katmanlardan gelen gradyanları paylaşır. Böylece hesaplama grafındaki her kenardan ileri geçerken 1 kez, geri dönerken 1 kez geçilir:</p>
+  <p>$$T_{\text{backward}} = O\bigl(T_{\text{forward}}\bigr) \quad (\text{pratikte yaklaşık } 2 \times T_{\text{forward}})$$</p>
+  <p>Dolayısıyla 2023 Güz Finali Soru 7'deki <em>"the time complexity of the backward pass can be prohibitively larger compared to the forward pass"</em> ifadesi <strong>Yanlış (False)</strong>'tur!</p>
+</div>
+
+<div class="box box--trap">
+  <span class="box__label">Tuzak · Zaman değil bellek bedeli</span>
+  <p>Geri yayılım zamandan devasa tasarruf eder; bunun karşılığı, ileri geçişteki ara aktivasyonları geri geçiş bitene kadar bellekte tutmaktır (bellek–zaman takası).</p>
+</div>
+
+<div class="quiz" id="nn-q3">
+  <p class="quiz__q">Bir sinir ağında $P = 10^6$ parametre var. Tek bir mini-batch için ileri geçiş $10\text{ ms}$ sürüyorsa, backpropagation ile tüm $10^6$ parametrenin gradyanını hesaplamak yaklaşık ne kadar sürer?</p>
+  <button class="quiz__opt" data-correct>İleri geçişle aynı mertebede (yaklaşık $15\text{–}25\text{ ms}$)<span class="why">Doğru! Geri geçiş grafı ters yönde tek seferde tarar, $P$ ile çarpılmaz.</span></button>
+  <button class="quiz__opt">Yaklaşık $10^6 \times 10\text{ ms} \approx 2.7\text{ saat}$<span class="why">Bu maliyet backpropagation değil, her parametre için ayrı ileri geçiş yapan sayısal türevde (finite differences) ortaya çıkar.</span></button>
+  <button class="quiz__opt">0 ms (hiç işlem gerektirmez)<span class="why">Her düğümde yerel türev çarpımı yapılır; maliyet sıfır değildir ama ileri geçişle aynı mertebededir.</span></button>
+</div>
+</section>
+
+<section class="lsec" id="ders-sonu-ozet" data-min="3">
+<h2>Büyük resim: altı dersin bağlantısı</h2>
+<p>HW0'daki matris ve olasılık temellerinden başlayarak Ridge/Lasso düzenlileştirmesini, bias–variance ve $k$-fold çapraz doğrulamayı, lojistik regresyonu, gradyan inişini ve çok katmanlı sinir ağlarını tamamladın. Şimdi <a href="?sorular">Soru bankası ve 2023 Güz Finali</a> üzerinden tüm soruları tek seferde çözebilir veya <a href="?pratik=mixed">Karışık test</a> ile kendini sınayabilirsin.</p>
+</section>
+
+</article>
+
+<script>
+(function () {
+  if (!window.Lab) return;
+  const sig = (z) => 1 / (1 + Math.exp(-z));
+  // Real forward + backward computation
+  const x = 2.0, y = 1.0, w1 = 0.5, w2 = 1.0, eta = 0.5;
+  const z1 = w1 * x;               // 1.0
+  const h = sig(z1);               // 0.7311
+  const yhat = w2 * h;             // 0.7311
+  const L = 0.5 * (yhat - y) ** 2; // 0.0362
+
+  const dL_dyhat = yhat - y;       // -0.2689
+  const dL_dw2 = dL_dyhat * h;     // -0.1966
+  const dL_dh = dL_dyhat * w2;     // -0.2689
+  const dh_dz1 = h * (1 - h);      // 0.1966
+  const dL_dz1 = dL_dh * dh_dz1;   // -0.0529
+  const dL_dw1 = dL_dz1 * x;       // -0.1058
+
+  const w1New = w1 - eta * dL_dw1;
+  const w2New = w2 - eta * dL_dw2;
+
+  const frames = [
+    {
+      phase: "İleri 1/3", active: "z1", dir: "fwd",
+      vals: { x, z1, h: null, yhat: null, L: null }, grads: {},
+      caption: `<strong>İleri geçiş (1):</strong> $z_1 = w_1 x = ${w1} \\cdot ${x} = ${z1.toFixed(2)}$ hesaplanır ve önbelleğe alınır.`
+    },
+    {
+      phase: "İleri 2/3", active: "h", dir: "fwd",
+      vals: { x, z1, h, yhat: null, L: null }, grads: {},
+      caption: `<strong>İleri geçiş (2):</strong> Doğrusal olmayan sigmoid aktivasyonu uygulanır: $h = \\sigma(${z1.toFixed(2)}) = ${h.toFixed(4)}$.`
+    },
+    {
+      phase: "İleri 3/3", active: "L", dir: "fwd",
+      vals: { x, z1, h, yhat, L }, grads: {},
+      caption: `<strong>İleri geçiş (3):</strong> Çıktı $\\hat{y} = w_2 h = ${yhat.toFixed(4)}$ ve kayıp $L = \\frac{1}{2}(\\hat{y}-y)^2 = ${L.toFixed(4)}$ bulunur.`
+    },
+    {
+      phase: "Geri 1/3", active: "yhat", dir: "bwd",
+      vals: { x, z1, h, yhat, L }, grads: { dyhat: dL_dyhat, dw2: dL_dw2 },
+      caption: `<strong>Geri yayılım (1):</strong> $\\frac{\\partial L}{\\partial \\hat{y}} = \\hat{y} - y = ${dL_dyhat.toFixed(4)}$. Önbellekteki $h$ kullanılarak $\\frac{\\partial L}{\\partial w_2} = (${dL_dyhat.toFixed(4)})\\cdot(${h.toFixed(4)}) = ${dL_dw2.toFixed(4)}$.`
+    },
+    {
+      phase: "Geri 2/3", active: "h", dir: "bwd",
+      vals: { x, z1, h, yhat, L }, grads: { dyhat: dL_dyhat, dw2: dL_dw2, dh: dL_dh, dz1: dL_dz1 },
+      caption: `<strong>Geri yayılım (2):</strong> Sigmoid türevi $h(1-h) = ${dh_dz1.toFixed(4)}$ ile zincir kuralı: $\\frac{\\partial L}{\\partial z_1} = \\frac{\\partial L}{\\partial h} \\cdot h(1-h) = ${dL_dz1.toFixed(4)}$.`
+    },
+    {
+      phase: "Geri 3/3", active: "z1", dir: "bwd",
+      vals: { x, z1, h, yhat, L }, grads: { dyhat: dL_dyhat, dw2: dL_dw2, dh: dL_dh, dz1: dL_dz1, dw1: dL_dw1 },
+      caption: `<strong>Geri yayılım (3) ve güncelleme ($\\eta=${eta}$):</strong> $\\frac{\\partial L}{\\partial w_1} = ${dL_dz1.toFixed(4)}\\cdot ${x} = ${dL_dw1.toFixed(4)}$. Yeni ağırlıklar: $w_1 \\leftarrow ${w1New.toFixed(4)}$, $w_2 \\leftarrow ${w2New.toFixed(4)}$. Tek bir ters geçişle tüm türevler bitti!`
+    }
+  ];
+
+  const nodes = [
+    { id: "x", label: "x", x: 52 },
+    { id: "z1", label: "z₁=w₁x", x: 158 },
+    { id: "h", label: "h=σ(z₁)", x: 274 },
+    { id: "yhat", label: "ŷ=w₂h", x: 390 },
+    { id: "L", label: "L", x: 498 }
+  ];
+
+  Lab.stepper(document.getElementById("bp-lab"), {
+    title: "Forward & Backpropagation · Gerçek sayısal izleme",
+    frames,
+    interval: 1800,
+    render(fr, idx, stage) {
+      const cy = 92;
+      const edges = nodes.slice(0, -1).map((n, i) => {
+        const nxt = nodes[i + 1];
+        const col = fr.dir === "bwd" ? "var(--orange-600)" : "var(--blue-500)";
+        return `<line x1="${n.x + 34}" y1="${cy}" x2="${nxt.x - 34}" y2="${cy}" stroke="${col}" stroke-width="2"/>`;
+      }).join("");
+      const boxes = nodes.map((n) => {
+        const isOn = fr.active === n.id;
+        const fill = isOn ? (fr.dir === "bwd" ? "var(--orange-100)" : "var(--blue-100)") : "var(--stone-050)";
+        const stroke = isOn ? (fr.dir === "bwd" ? "var(--orange-600)" : "var(--blue-600)") : "var(--stone-300)";
+        const v = fr.vals[n.id];
+        const vStr = v === null || v === undefined ? "…" : v.toFixed(3);
+        let gStr = "";
+        if (n.id === "yhat" && fr.grads.dyhat !== undefined) gStr = `∂=${fr.grads.dyhat.toFixed(3)}`;
+        if (n.id === "h" && fr.grads.dh !== undefined) gStr = `∂=${fr.grads.dh.toFixed(3)}`;
+        if (n.id === "z1" && fr.grads.dz1 !== undefined) gStr = `∂=${fr.grads.dz1.toFixed(3)}`;
+        return `<g>
+          <rect x="${n.x - 34}" y="${cy - 28}" width="68" height="56" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${isOn ? 2.4 : 1.4}"/>
+          <text x="${n.x}" y="${cy - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink-900)">${n.label}</text>
+          <text x="${n.x}" y="${cy + 14}" text-anchor="middle" font-size="11" fill="var(--ink-700)">${vStr}</text>
+          ${gStr ? `<text x="${n.x}" y="${cy + 46}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--orange-700)">${gStr}</text>` : ""}
+        </g>`;
+      }).join("");
+      stage.innerHTML = `<div class="nn-pills">
+        <span>Aşama: <strong>${fr.phase}</strong></span>
+        <span>∂L/∂w₂: <strong>${fr.grads.dw2 !== undefined ? fr.grads.dw2.toFixed(4) : "—"}</strong></span>
+        <span>∂L/∂w₁: <strong>${fr.grads.dw1 !== undefined ? fr.grads.dw1.toFixed(4) : "—"}</strong></span>
+      </div>
+      <svg class="nn-svg" viewBox="0 0 550 165" role="img" aria-label="Backpropagation aşaması ${fr.phase}">
+        <text x="16" y="24" font-size="11" font-weight="600" fill="${fr.dir === "bwd" ? "var(--orange-700)" : "var(--blue-700)"}">${fr.dir === "bwd" ? "← Geri yayılım (zincir kuralı)" : "→ İleri geçiş (ara değerler önbelleklenir)"}</text>
+        ${edges}
+        ${boxes}
+      </svg>`;
+    }
+  });
+})();
+</script>

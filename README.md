@@ -1,19 +1,18 @@
-# CSE-445-Introduction-to-Machine-Learning
+# CSE 445 · Introduction to Machine Learning
+
+Akdeniz Üniversitesi Bilgisayar Mühendisliği · 4. sınıf (arşiv ders)
+
+[İnteraktif dersleri aç](https://akdenizos.org/lec/cse-445/) · [Soru bankası ve çıkmışlar](https://akdenizos.org/lec/cse-445/?sorular) · [Karışık test](https://akdenizos.org/lec/cse-445/?pratik=mixed) · [Ders bilgileri](course-info.md)
 
 > [!WARNING]
-> **Deprecated — no longer maintained.**
->
-> The course code `CSE 445` now runs as **Deep Learning**. New material goes to
-> [AkdenizOS/CSE-445-Deep-Learning](https://github.com/AkdenizOS/CSE-445-Deep-Learning).
->
-> Nothing here is removed: the past exam paper and the homework code below are
-> kept as they are, for anyone who took the course while it was still
-> *Introduction to Machine Learning*. Do not add new material to this
-> repository.
+> **Arşiv ders notu:** `CSE 445` dersi yeni müfredatta **Deep Learning** ([AkdenizOS/CSE-445-Deep-Learning](https://github.com/AkdenizOS/CSE-445-Deep-Learning)) olarak açılmaktadır. Bu repo, dersin *Introduction to Machine Learning* olarak verildiği 2023 Güz dönemine ait orijinal final kâğıdını ve HW0 Python çözümlerini koruyarak AkdenizOS Course Standard v2 yapısında sunar.
 
-## What is kept here
+Lineer cebir ve Merkezî Limit Teoremi'nden başlayarak Ridge/Lasso düzenlileştirmesi, bias–variance dengesi, k-fold çapraz doğrulama, lojistik regresyon, gradyan inişi ve backpropagation konularını adım adım etkileşimli araçlarla çalış.
 
-```
-MLFinal2023.pdf       2023 final exam paper
-homeworks/hw0/        homework 0 solutions (Python)
-```
+| Dizin | İçerik |
+| --- | --- |
+| [lessons](lessons/) | Altı Türkçe etkileşimli ders, her derste çalışan simülatörler ve açıklamalı kontroller |
+| [exams](exams/) | [2023 Güz final PDF'i](exams/archive/2023-fall-final.pdf), [kırpılmış sorular](exams/crops/) ve [soru bankası](exams/questions.json) |
+| [assignments](assignments/) | [HW0 Python çözümleri](assignments/hw0/) (matris tersi, ampirik CDF ve Merkezî Limit Teoremi) |
+
+Okuyucu [ders manifestini](course.json) ve [arama dizinini](search.json) kullanır.
